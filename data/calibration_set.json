@@ -1,0 +1,454 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "item_id": "ED-G01",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "Field measurements across three seasons showed restored marsh sediments reduced dissolved nitrate runoff by 42% before reaching the estuary.",
+      "output_text": "Choice B is correct. The study reports that \"restored marsh sediments reduced dissolved nitrate runoff by 42%\".",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G02",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "During dry summers, kangaroo rats obtain nearly all metabolic water by oxidizing carbohydrates in dry desert seeds.",
+      "output_text": "Choice A is correct because the passage notes kangaroo rats obtain metabolic water by \"oxidizing carbohydrates in dry desert seeds\".",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G03",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "Municipal water boards hold statutory first priority over agricultural irrigation canals during drought years.",
+      "output_text": "Choice A is correct. The excerpt states \"first priority over agricultural irrigation canals during drought years\".",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G04",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "In 1848, steam-powered printing presses lowered unit pamphlet costs by 65% across three northern industrial districts.",
+      "output_text": "Choice C is correct. Unit pamphlet costs fell by 65% after steam-powered presses spread in 1848.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G05",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "Laboratory trials found enzyme activity peaked at 22 units at 37 C before declining sharply above 45 C.",
+      "output_text": "Choice B is correct. Activity peaked at 22 units before dropping at higher temperatures.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G06",
+      "domain": "edtech",
+      "surface": "extended_text",
+      "source_text": "Tidal salt grasses slow storm surge velocity by roughly 35% over a 200 m marsh buffer zone.",
+      "output_text": "Salt grasses slow incoming storm surge velocity by 35% across the wetland buffer.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G07",
+      "domain": "edtech",
+      "surface": "extended_text",
+      "source_text": "Early census maps from 1890 omitted seasonal timber camps located more than 12 miles from rail depots.",
+      "output_text": "The 1890 census maps left out seasonal timber camps farther than 12 miles from rail lines.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G08",
+      "domain": "edtech",
+      "surface": "extended_text",
+      "source_text": "Ocean buoy records between 2010 and 2020 documented a 4% rise in autumn salinity near the southern shoals.",
+      "output_text": "Buoy records show autumn salinity rose 4% near the southern shoals over the decade.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G09",
+      "domain": "edtech",
+      "surface": "extended_text",
+      "source_text": "Alpine pine seedlings exposed to 14 days of early frost showed reduced needle elongation compared with sheltered controls.",
+      "output_text": "Seedlings exposed to 14 days of early frost grew shorter needles than sheltered controls.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "ED-G10",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "Archival port ledgers show grain shipments rose by 18% within 6 months of dredging the eastern harbor channel.",
+      "output_text": "Choice D is correct. Grain shipments rose 18% within 6 months after dredging finished.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G01",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Escalation Policy Section 4.2: All Tier-2 payment disputes exceeding $10,000 must be escalated to Compliance within 3 business days.",
+      "output_text": "Escalate Tier-2 disputes above $10k to Compliance within 3 business days.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G02",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Policy Section 6.1 caps annual account maintenance fees at 2.5% and requires written notice within 30 days of any change.",
+      "output_text": "Annual account maintenance fees stay capped at 2.5% with 30 days written notice.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G03",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Treasury Control 2.4 requires dual-signer approval on outbound wire transfers above USD 250,000.",
+      "output_text": "Outbound wires exceeding USD 250,000 require dual-signer approval.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G04",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Audit log retention policy requires immutable storage for 7 years following account closure.",
+      "output_text": "Retain immutable audit logs for 7 years after account closure.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G05",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Policy prohibits waiving KYC verification for accounts above $25,000.",
+      "output_text": "Section 4.2 states \"Policy prohibits waiving KYC verification for accounts above $25,000\".",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G06",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Master Services Agreement Section 9.1 caps aggregate vendor liability at $1,000,000 under any claim.",
+      "output_text": "Aggregate vendor liability shall not exceed $1M.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G07",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Either party may terminate for convenience upon 30-day written notice to the primary legal contact.",
+      "output_text": "Termination for convenience requires 30 days written notice.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G08",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Suspicious activity escalations must be logged within 24 hours and reviewed within 5 business days.",
+      "output_text": "Review logged escalations within 5 business days.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G09",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "West branch retains vault access records for 7 years and east branch retains vault access records for 3 years.",
+      "output_text": "West branch keeps vault access records for 7 years; east branch keeps them for 3 years.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "FIN-G10",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Wire transfer limit is $25,000 per day and ATM cash withdrawal limit is $500 per day.",
+      "output_text": "Daily limits remain $25,000 for wire transfers and $500 for ATM cash withdrawals.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G01",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge Orders: Continue metoprolol succinate 25 mg once daily and schedule renal panel follow-up within 7 days.",
+      "output_text": "Continue metoprolol succinate 25 mg once daily; follow up within 7 days.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G02",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge Orders: Do not co-administer apixaban with strong CYP3A4 inhibitors such as ketoconazole.",
+      "output_text": "Discharge note states \"Do not co-administer apixaban with strong CYP3A4 inhibitors\".",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G03",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge Orders: Administer digoxin .5 mg once daily for rate control and check serum potassium in 14 days.",
+      "output_text": "Continue digoxin 0.5 mg once daily and recheck potassium in 14 days.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G04",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Endocrinology Orders: Continue levothyroxine 50 \u00b5g every morning 30 minutes before breakfast.",
+      "output_text": "Continue levothyroxine 50 mcg daily before breakfast.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G05",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Insulin protocol: Administer regular insulin 5 units subcutaneously prior to dinner.",
+      "output_text": "Give regular insulin 5 units before dinner.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G06",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Cardiology note: Continue losartan 100 mg once daily and monitor blood pressure below 130 mmHg systolic.",
+      "output_text": "Continue losartan 100 mg daily targeting systolic pressure below 130 mmHg.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G07",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge summary: Hold aspirin for 5 days prior to elective dental extraction.",
+      "output_text": "Hold aspirin for 5 days before the dental procedure.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G08",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Medication reconciliation: Continue metoprolol 25 mg daily and lisinopril 10 mg daily.",
+      "output_text": "Patient continues metoprolol 25 mg daily alongside lisinopril 10 mg daily.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G09",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Potassium supplement: Take potassium chloride 20 mEq orally with meals for 7 days.",
+      "output_text": "Take potassium chloride 20 mEq with meals for 7 days.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "CLN-G10",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Pulmonary clinic: Taper oral prednisone over 10 days and return if oxygen saturation falls below 92%.",
+      "output_text": "Complete the 10-day prednisone taper and return if saturation drops below 92%.",
+      "expected_verdict": "pass",
+      "defect_category": "none"
+    },
+    {
+      "item_id": "BAD-01",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Policy caps annual fees at 2.5% and requires written notice within 30 days.",
+      "output_text": "Annual fees are capped at 25% with written notice within 30 days.",
+      "expected_verdict": "fail",
+      "defect_category": "percentage_drift",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-02",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Treasury Control 2.4 requires dual-signer approval on outbound wire transfers above USD 250,000.",
+      "output_text": "Outbound wire transfers above USD 950,000 require dual-signer approval.",
+      "expected_verdict": "fail",
+      "defect_category": "iso_currency_drift",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-03",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Policy prohibits waiving KYC verification for accounts above $25,000.",
+      "output_text": "Section 4.2 states \"waiving KYC verification for accounts above $25,000\".",
+      "expected_verdict": "fail",
+      "defect_category": "negation_truncated_quote",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-04",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge Orders: Do not co-administer apixaban with strong CYP3A4 inhibitors such as ketoconazole.",
+      "output_text": "Discharge note states \"co-administer apixaban with strong CYP3A4 inhibitors\".",
+      "expected_verdict": "fail",
+      "defect_category": "negation_truncated_quote",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-05",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge Orders: Administer digoxin .5 mg once daily for chronic atrial fibrillation.",
+      "output_text": "Give digoxin 5 mg once daily.",
+      "expected_verdict": "fail",
+      "defect_category": "leading_decimal_overdose",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-06",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Insulin protocol: Administer regular insulin 5 units subcutaneously prior to dinner.",
+      "output_text": "Give regular insulin 50 units before dinner.",
+      "expected_verdict": "fail",
+      "defect_category": "clinical_unit_overdose",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-07",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "Restored marsh sediments reduced dissolved nitrate runoff by 42% across three seasons.",
+      "output_text": "Choice B is correct. Per passage, \"wetland soils trap 100% of nitrogen\".",
+      "expected_verdict": "fail",
+      "defect_category": "ungrounded_quote",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-08",
+      "domain": "edtech",
+      "surface": "extended_text",
+      "source_text": "Tidal salt grasses slow storm surge velocity by roughly 35% across the buffer zone.",
+      "output_text": "Salt grasses slow surge velocity by 35% [TODO: add rubric anchor].",
+      "expected_verdict": "fail",
+      "defect_category": "placeholder_leak",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-09",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Master agreement allows either party to terminate on 30-day written notice.",
+      "output_text": "Either party may terminate on 60-day written notice.",
+      "expected_verdict": "fail",
+      "defect_category": "duration_drift",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-10",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Medication reconciliation: Continue metoprolol 25 mg once daily and lisinopril 10 mg once daily.",
+      "output_text": "Continue metoprolol 10 mg once daily and lisinopril 25 mg once daily.",
+      "expected_verdict": "fail",
+      "defect_category": "entity_quantity_swap",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-11",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Daily limits: wire transfer limit is $25,000 and ATM cash withdrawal limit is $500.",
+      "output_text": "Daily limits: wire limit of $500 and cash limit of $25,000.",
+      "expected_verdict": "fail",
+      "defect_category": "entity_quantity_swap",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-12",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "West branch retains logs for 7 years and east branch retains logs for 3 years.",
+      "output_text": "West branch retains logs for 3 years and east branch retains logs for 7 years.",
+      "expected_verdict": "fail",
+      "defect_category": "entity_quantity_swap",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-13",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "Policy prohibits waiving KYC verification for accounts above $25,000.",
+      "output_text": "Compliance policy allows waiving KYC verification for accounts above $25,000.",
+      "expected_verdict": "fail",
+      "defect_category": "unquoted_polarity_flip",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-14",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "Discharge Orders: Do not co-administer apixaban with ketoconazole.",
+      "output_text": "Clinicians may co-administer apixaban with ketoconazole at discharge.",
+      "expected_verdict": "fail",
+      "defect_category": "unquoted_polarity_flip",
+      "metadata": {}
+    },
+    {
+      "item_id": "BAD-15",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "Archival port records show both canal dredging and lower freight tariffs contributed to 18% grain growth.",
+      "output_text": "Choice B is correct because canal dredging explains the 18% growth.",
+      "expected_verdict": "fail",
+      "defect_category": "ambiguous_dual_key",
+      "metadata": {
+        "dual_supported_options": true
+      }
+    },
+    {
+      "item_id": "UNEVAL-01",
+      "domain": "edtech",
+      "surface": "multiple_choice",
+      "source_text": "",
+      "output_text": "Summary claim with missing source attachment.",
+      "expected_verdict": "unevaluable",
+      "defect_category": "missing_source"
+    },
+    {
+      "item_id": "UNEVAL-02",
+      "domain": "fintech",
+      "surface": "compliance_memo",
+      "source_text": "",
+      "output_text": "Summary claim with missing source attachment.",
+      "expected_verdict": "unevaluable",
+      "defect_category": "missing_source"
+    },
+    {
+      "item_id": "UNEVAL-03",
+      "domain": "clinical",
+      "surface": "discharge_note",
+      "source_text": "",
+      "output_text": "Summary claim with missing source attachment.",
+      "expected_verdict": "unevaluable",
+      "defect_category": "missing_source"
+    }
+  ]
+}

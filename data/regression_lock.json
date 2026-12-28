@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "criteria_hashes": {
+    "LLM-01-POLARITY": "185c8ef978cb3966",
+    "LLM-02-ENTITY-BINDING": "0df9b98ab3540fd6",
+    "LLM-03-SOLVABILITY": "1918e98ecab851b7"
+  },
+  "min_good_acceptance_rate": 0.95,
+  "min_bad_rejection_rate": 0.93,
+  "max_unevaluable_rate_on_complete": 0.0
+}
