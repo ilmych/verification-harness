@@ -180,7 +180,10 @@ function showDetails(p,r){
   const card=el("section",g,"panel"),head=el("div",card,"row-head");el("h3",head,"","Run details");
   button(head,"View evidence",()=>showEvidence(r));
   line(card,"Setup",r.manual?r.setup||"Unrecorded":r.setup_ms+" ms · first client setup");
-  if(!r.manual)line(card,"Two requests",medianWorkMs(r)+" ms median · first request through retry");
+  if(!r.manual){
+    const last=r.id==="reference"?"through retry readback":"through the second send";
+    line(card,"Two requests",medianWorkMs(r)+" ms median · "+last);
+  }
   line(card,"Human work",r.work||"Unrecorded");
   line(card,"Access revoked",revokeText(r));
   const passes=Object.values(r.summary.checks).filter(x=>x==="pass").length;
@@ -370,6 +373,7 @@ function showMethod(){
     "A local SMTP sink records the envelope and message. A local HTTP endpoint serves two versions to a synthetic reader. The evaluator opens links found in the actual message with that reader’s access and compares the version marker. The test never uses a real inbox.");
   section("Delivery and automation","The delivery verdict uses four recipient checks. Any failed check fails the delivery. Missing evidence keeps the verdict unverified unless another check failed.",
     "Automation earns one point per observed step completed without help. The caller provides the selected URL to each bare mailer. The harness checks the inbox separately. Neither counts as a capability of the mailer. A manual or failed step earns zero. Missing evidence leaves the total open.",
+    "Apprise applies a one-second throttle between sends. This delay is included in its workflow time. The reference time includes its own recipient readback after the retry.",
     "Credit requires success across all rounds. Setup times cover local imports and client construction, excluding installation. Shared imports can be cached. The two-request time is the median from job start through the final workflow event in normal trials. It excludes the quiet window, independent inspection and recovery. Human work describes the tasks left to the caller. No human time study was conducted.");
   section("Failure visibility","The fault trial denies the recipient access. The signal is an explicit local workflow alert or a negative send result. The independent evaluator’s HTTP 403 observation never counts as the sender’s alert. Silence only covers the stated window.",
     "After the observation window, the fixture restores reader access and opens the existing link again. The recovery step is external to all four workflows. It does not remove duplicates.",

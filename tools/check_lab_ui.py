@@ -56,6 +56,8 @@ with sync_playwright() as p:
         expect(page.locator("#inspector h2")).to_have_text(name)
         expect(page.locator("#inspector")).to_contain_text("Two requests")
         expect(page.locator("#inspector")).to_contain_text("ms median")
+        if name == "Reference":
+            expect(page.locator("#inspector")).to_contain_text("through retry readback")
         btn("View evidence").click()
         expect(page.locator("dialog[open]")).to_contain_text("403")
         close()
@@ -177,6 +179,7 @@ with sync_playwright() as p:
     close()
     view("Method")
     expect(page.locator("main a")).to_have_count(3)
+    expect(page.locator("main")).to_contain_text("one-second throttle")
     view("Scorecard")
     for width in [320, 375, 390, 728, 768, 820, 1060, 1280, 1487]:
         page.set_viewport_size({"width": width, "height": 844 if width < 700 else 1058})

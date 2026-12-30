@@ -65,7 +65,7 @@ The CLI creates an isolated SMTP inbox and HTTP fixture on ephemeral IPv4 loopba
 
 Each round also uses a new delivery ID with recipient access denied. Alert timing starts at the first request. A local alert event records a workflow error. A 403 found only by the independent evaluator earns no alert credit. After the window the operator fixture restores access and reopens the original links. The recovery is recorded separately from the score.
 
-Setup milliseconds cover import and client construction in one process. Shared imports can be cached. The median two-request time runs from job start through the final workflow event of each normal trial. It excludes the quiet window, independent inspection and recovery. Installation and human time were not measured. Work descriptions identify actions left to the caller. Sequential retries do not establish concurrency safety, crash recovery or behavior of a hosted mail service.
+Setup milliseconds cover import and client construction in one process. Shared imports can be cached. The median two-request time runs from job start through the final workflow event of each normal trial. It includes the reference workflow’s own readback and [Apprise’s built-in throttle](https://github.com/caronc/apprise/blob/907757061745bbaf981923619f47dc3272b09735/apprise/plugins/email/base.py#L686) between sends. It excludes the quiet window, independent inspection and recovery. Installation and human time were not measured. Work descriptions identify actions left to the caller. Sequential retries do not establish concurrency safety, crash recovery or behavior of a hosted mail service.
 
 ## Check the implementation
 

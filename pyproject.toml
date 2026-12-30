@@ -14,11 +14,10 @@ authors = [{ name = "Ilma Cohadzic" }]
 [project.scripts]
 verification-harness = "verification_harness.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["verification_harness", "verification_harness.lab", "verification_harness._fixtures"]
+package-dir = {"" = "src", "verification_harness._fixtures" = "data"}
 
 [tool.setuptools.package-data]
 "verification_harness.lab" = ["*.json", "*.html", "*.css", "*.js"]
-
-[tool.setuptools.data-files]
-"share/verification-harness" = ["data/calibration_set.json", "data/regression_lock.json"]
+"verification_harness._fixtures" = ["calibration_set.json", "regression_lock.json"]

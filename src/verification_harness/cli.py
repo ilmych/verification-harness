@@ -6,19 +6,16 @@ import argparse
 import json
 from pathlib import Path
 import sys
-import sysconfig
 
 from .calibration import evaluate_calibration, load_calibration_dataset, load_regression_lock, verify_regression_lock
 from .runner import VerificationRunner
 from .lab import commands
 
-# Keep source runs pinned to their checkout, including when a fixture goes missing.
-_PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATA_DIR = (
-    _PACKAGE_ROOT.parent / "data"
-    if _PACKAGE_ROOT.name == "src"
-    else Path(sysconfig.get_path("data")) / "share" / "verification-harness"
-)
+# Wheels carry the same two fixture files beside the CLI, even with pip --target.
+_PACKAGE = Path(__file__).resolve().parent
+DEFAULT_DATA_DIR = _PACKAGE / "_fixtures"
+if _PACKAGE.parent.name == "src" and not DEFAULT_DATA_DIR.is_dir():
+    DEFAULT_DATA_DIR = _PACKAGE.parents[1] / "data"
 
 
 def main(argv: list[str] | None = None) -> int:
