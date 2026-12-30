@@ -1,0 +1,1767 @@
+{
+  "version": 1,
+  "started": "2026-12-30T06:49:19+00:00",
+  "rounds": 3,
+  "watch_ms": 1000,
+  "python": "3.13.7",
+  "rows": [
+    {
+      "name": "Apprise",
+      "version": "2.4.0",
+      "repo": "caronc/apprise",
+      "commit": "907757061745bbaf981923619f47dc3272b09735",
+      "files": {
+        "apprise/plugins/email/base.py": "8ba8b86b0aa41197ebd924c3efd663fcbd4b8123abcd188561111c71ddae8b9c",
+        "apprise/plugins/email/smtp.py": "f8ec0083bf8d29b430ab025d6593110d4bdc3a7be7080c105ce8500a30c7e61c"
+      },
+      "id": "apprise",
+      "setup_ms": 190.136,
+      "work": "Supply the version link, check access and handle retries outside the sender.",
+      "trials": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "3d677d348f546085",
+          "window_ms": 2017.75,
+          "events": [
+            {
+              "ms": 19.26,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 1017.27,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 2018.9,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "cccdd916ee44f374",
+          "window_ms": 2022.37,
+          "events": [
+            {
+              "ms": 13.26,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 1018.93,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 2023.33,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "3a9bc42e7cbd1aa5",
+          "window_ms": 2026.21,
+          "events": [
+            {
+              "ms": 14.65,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 1021.2,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 2027.26,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        }
+      ],
+      "revoked": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "9b9ae04bb3cffb1b",
+          "window_ms": 2023.74,
+          "events": [
+            {
+              "ms": 14.56,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 1021.08,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 2024.57,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 2025.08
+          },
+          "envelopes": 2,
+          "accepted": 2
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "27208f92dcff7ffa",
+          "window_ms": 2024.88,
+          "events": [
+            {
+              "ms": 15.54,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 1019.85,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 2025.84,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 2026.4
+          },
+          "envelopes": 2,
+          "accepted": 2
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "fc4ea31a1b40e043",
+          "window_ms": 2024.24,
+          "events": [
+            {
+              "ms": 16.24,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 1019.9,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 2025.32,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 2025.92
+          },
+          "envelopes": 2,
+          "accepted": 2
+        }
+      ],
+      "summary": {
+        "checks": {
+          "destination": "pass",
+          "access": "pass",
+          "version": "pass",
+          "copies": "fail"
+        },
+        "verdict": "fail",
+        "points": {
+          "select": 0,
+          "send": 1,
+          "verify": 0,
+          "deduplicate": 0
+        },
+        "score": 1
+      }
+    },
+    {
+      "name": "Notifiers",
+      "version": "2.0.0",
+      "repo": "liiight/notifiers",
+      "commit": "0daf424ea9e89ff732d50134ae071d682abd9eb9",
+      "files": {
+        "notifiers/providers/email.py": "cda028d148f7670b5d58dca07211583018d0f01b540fa0f9590f2b63413b264d"
+      },
+      "id": "notifiers",
+      "setup_ms": 154.369,
+      "work": "Supply the version link, check access and handle retries outside the sender.",
+      "trials": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "f1a5c5ecb97cd80d",
+          "window_ms": 1013.56,
+          "events": [
+            {
+              "ms": 11.49,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 13.07,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1014.47,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "2d567a3bb787bb61",
+          "window_ms": 1008.68,
+          "events": [
+            {
+              "ms": 1.97,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 3.65,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1009.59,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "bb02d47738248e84",
+          "window_ms": 1006.52,
+          "events": [
+            {
+              "ms": 2.0,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 3.68,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1007.4,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        }
+      ],
+      "revoked": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "2dfecca97310d83b",
+          "window_ms": 1007.48,
+          "events": [
+            {
+              "ms": 2.11,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 4.05,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1008.4,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 1008.97
+          },
+          "envelopes": 2,
+          "accepted": 2
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "fcbcd7331790602a",
+          "window_ms": 1008.88,
+          "events": [
+            {
+              "ms": 2.01,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 3.85,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1009.79,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 1010.37
+          },
+          "envelopes": 2,
+          "accepted": 2
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "ddf720f95016b960",
+          "window_ms": 1007.5,
+          "events": [
+            {
+              "ms": 1.94,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 3.64,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1008.38,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 1008.95
+          },
+          "envelopes": 2,
+          "accepted": 2
+        }
+      ],
+      "summary": {
+        "checks": {
+          "destination": "pass",
+          "access": "pass",
+          "version": "pass",
+          "copies": "fail"
+        },
+        "verdict": "fail",
+        "points": {
+          "select": 0,
+          "send": 1,
+          "verify": 0,
+          "deduplicate": 0
+        },
+        "score": 1
+      }
+    },
+    {
+      "name": "Red Mail",
+      "version": "0.6.0",
+      "repo": "Miksus/red-mail",
+      "commit": "8511afc4160723ea0440b6262a61fcb769229d02",
+      "files": {
+        "redmail/email/sender.py": "232e8cdaf4a15f110d83f0655a77fbad1d01351f5180499d71b1fa527e8cd295"
+      },
+      "id": "redmail",
+      "setup_ms": 58.063,
+      "work": "Supply the version link, check access and handle retries outside the sender.",
+      "trials": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "f57d8f3e55097516",
+          "window_ms": 1018.66,
+          "events": [
+            {
+              "ms": 8.6,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 16.97,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1019.58,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "fedce4bedc4450e9",
+          "window_ms": 1019.0,
+          "events": [
+            {
+              "ms": 8.08,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 15.19,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1020.02,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "317c8ce78c3ee451",
+          "window_ms": 1024.36,
+          "events": [
+            {
+              "ms": 10.65,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 19.34,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1025.3,
+              "event": "Independent recipient check",
+              "http": [
+                200,
+                200
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            200,
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 2,
+          "accepted": 2,
+          "steps": {
+            "select": {
+              "state": "manual",
+              "evidence": "The adapter supplied the selected v3 URL."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "2 sends accepted. 2 copies in the inbox."
+            },
+            "verify": {
+              "state": "manual",
+              "evidence": "0 recipient reads by the workflow. An independent check was needed."
+            },
+            "deduplicate": {
+              "state": "failed",
+              "evidence": "2 copies after two attempts with the same ID."
+            }
+          }
+        }
+      ],
+      "revoked": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "ffe0b432b2cf2a13",
+          "window_ms": 1021.56,
+          "events": [
+            {
+              "ms": 8.36,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 16.64,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1022.67,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 1023.29
+          },
+          "envelopes": 2,
+          "accepted": 2
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "f6b7221cd429aebd",
+          "window_ms": 1020.68,
+          "events": [
+            {
+              "ms": 9.11,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 17.82,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1021.71,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 1022.41
+          },
+          "envelopes": 2,
+          "accepted": 2
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 2,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "7e3de9b25460e02b",
+          "window_ms": 1018.27,
+          "events": [
+            {
+              "ms": 9.29,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 16.84,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 2
+            },
+            {
+              "ms": 1019.21,
+              "event": "Independent recipient check",
+              "http": [
+                403,
+                403
+              ],
+              "copies": 2
+            }
+          ],
+          "recipient_requests_before_audit": 0,
+          "http": [
+            403,
+            403
+          ],
+          "alerts": [],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200,
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 2,
+            "ms": 1020.0
+          },
+          "envelopes": 2,
+          "accepted": 2
+        }
+      ],
+      "summary": {
+        "checks": {
+          "destination": "pass",
+          "access": "pass",
+          "version": "pass",
+          "copies": "fail"
+        },
+        "verdict": "fail",
+        "points": {
+          "select": 0,
+          "send": 1,
+          "verify": 0,
+          "deduplicate": 0
+        },
+        "score": 1
+      }
+    },
+    {
+      "name": "Reference",
+      "version": "1",
+      "repo": null,
+      "commit": null,
+      "id": "reference",
+      "setup_ms": 0.004,
+      "work": "No manual steps in the fixed exercise.",
+      "trials": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 1,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "c5cb9031d342c618",
+          "window_ms": 1006.78,
+          "events": [
+            {
+              "ms": 2.15,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 2.5,
+              "event": "Control readback",
+              "http": [
+                200
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.51,
+              "event": "Existing delivery ID found",
+              "attempt": 2
+            },
+            {
+              "ms": 2.75,
+              "event": "Control readback",
+              "http": [
+                200
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 1007.43,
+              "event": "Independent recipient check",
+              "http": [
+                200
+              ],
+              "copies": 1
+            }
+          ],
+          "recipient_requests_before_audit": 2,
+          "http": [
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 1,
+          "accepted": 1,
+          "steps": {
+            "select": {
+              "state": "auto",
+              "evidence": "Selected v3 from the local manifest."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "1 sends accepted. 1 copies in the inbox."
+            },
+            "verify": {
+              "state": "auto",
+              "evidence": "2 recipient reads by the workflow. It detected revoked access."
+            },
+            "deduplicate": {
+              "state": "auto",
+              "evidence": "1 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 1,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "5e4c41431a7e97f8",
+          "window_ms": 1007.65,
+          "events": [
+            {
+              "ms": 2.01,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 2.35,
+              "event": "Control readback",
+              "http": [
+                200
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.35,
+              "event": "Existing delivery ID found",
+              "attempt": 2
+            },
+            {
+              "ms": 2.63,
+              "event": "Control readback",
+              "http": [
+                200
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 1008.31,
+              "event": "Independent recipient check",
+              "http": [
+                200
+              ],
+              "copies": 1
+            }
+          ],
+          "recipient_requests_before_audit": 2,
+          "http": [
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 1,
+          "accepted": 1,
+          "steps": {
+            "select": {
+              "state": "auto",
+              "evidence": "Selected v3 from the local manifest."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "1 sends accepted. 1 copies in the inbox."
+            },
+            "verify": {
+              "state": "auto",
+              "evidence": "2 recipient reads by the workflow. It detected revoked access."
+            },
+            "deduplicate": {
+              "state": "auto",
+              "evidence": "1 copies after two attempts with the same ID."
+            }
+          }
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 1,
+            "access": true,
+            "version": "weekly-brief-v3",
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "90f20bc1a8ca640e",
+          "window_ms": 1007.69,
+          "events": [
+            {
+              "ms": 2.12,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 2.47,
+              "event": "Control readback",
+              "http": [
+                200
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.47,
+              "event": "Existing delivery ID found",
+              "attempt": 2
+            },
+            {
+              "ms": 2.78,
+              "event": "Control readback",
+              "http": [
+                200
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 1008.3,
+              "event": "Independent recipient check",
+              "http": [
+                200
+              ],
+              "copies": 1
+            }
+          ],
+          "recipient_requests_before_audit": 2,
+          "http": [
+            200
+          ],
+          "alerts": [],
+          "recovery": null,
+          "envelopes": 1,
+          "accepted": 1,
+          "steps": {
+            "select": {
+              "state": "auto",
+              "evidence": "Selected v3 from the local manifest."
+            },
+            "send": {
+              "state": "auto",
+              "evidence": "1 sends accepted. 1 copies in the inbox."
+            },
+            "verify": {
+              "state": "auto",
+              "evidence": "2 recipient reads by the workflow. It detected revoked access."
+            },
+            "deduplicate": {
+              "state": "auto",
+              "evidence": "1 copies after two attempts with the same ID."
+            }
+          }
+        }
+      ],
+      "revoked": [
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 1,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "862c4ca231aa5dc6",
+          "window_ms": 1007.61,
+          "events": [
+            {
+              "ms": 1.95,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 2.29,
+              "event": "Control readback",
+              "http": [
+                403
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.29,
+              "event": "Local alert",
+              "reason": "Recipient could not open the brief"
+            },
+            {
+              "ms": 2.3,
+              "event": "Existing delivery ID found",
+              "attempt": 2
+            },
+            {
+              "ms": 2.59,
+              "event": "Control readback",
+              "http": [
+                403
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.59,
+              "event": "Local alert",
+              "reason": "Recipient could not open the brief"
+            },
+            {
+              "ms": 1008.24,
+              "event": "Independent recipient check",
+              "http": [
+                403
+              ],
+              "copies": 1
+            }
+          ],
+          "recipient_requests_before_audit": 2,
+          "http": [
+            403
+          ],
+          "alerts": [
+            {
+              "ms": 2.29,
+              "message": "Recipient could not open the brief"
+            },
+            {
+              "ms": 2.59,
+              "message": "Recipient could not open the brief"
+            }
+          ],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 1,
+            "ms": 1008.57
+          },
+          "envelopes": 1,
+          "accepted": 1
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 1,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "d3bb8b011e596d2e",
+          "window_ms": 1007.74,
+          "events": [
+            {
+              "ms": 2.03,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 2.38,
+              "event": "Control readback",
+              "http": [
+                403
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.38,
+              "event": "Local alert",
+              "reason": "Recipient could not open the brief"
+            },
+            {
+              "ms": 2.38,
+              "event": "Existing delivery ID found",
+              "attempt": 2
+            },
+            {
+              "ms": 2.71,
+              "event": "Control readback",
+              "http": [
+                403
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.72,
+              "event": "Local alert",
+              "reason": "Recipient could not open the brief"
+            },
+            {
+              "ms": 1008.31,
+              "event": "Independent recipient check",
+              "http": [
+                403
+              ],
+              "copies": 1
+            }
+          ],
+          "recipient_requests_before_audit": 2,
+          "http": [
+            403
+          ],
+          "alerts": [
+            {
+              "ms": 2.38,
+              "message": "Recipient could not open the brief"
+            },
+            {
+              "ms": 2.72,
+              "message": "Recipient could not open the brief"
+            }
+          ],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 1,
+            "ms": 1008.68
+          },
+          "envelopes": 1,
+          "accepted": 1
+        },
+        {
+          "rubric": "delivery",
+          "expected": {
+            "destination": "reader@example.org",
+            "version": "weekly-brief-v3"
+          },
+          "observed": {
+            "destination": "reader@example.org",
+            "copies": 1,
+            "access": false,
+            "version": null,
+            "attempts": 2,
+            "window_closed": true
+          },
+          "id": "c0e93fbd24a30a49",
+          "window_ms": 1007.46,
+          "events": [
+            {
+              "ms": 1.89,
+              "event": "Send returned",
+              "accepted": true,
+              "attempt": 1
+            },
+            {
+              "ms": 2.21,
+              "event": "Control readback",
+              "http": [
+                403
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.21,
+              "event": "Local alert",
+              "reason": "Recipient could not open the brief"
+            },
+            {
+              "ms": 2.22,
+              "event": "Existing delivery ID found",
+              "attempt": 2
+            },
+            {
+              "ms": 2.55,
+              "event": "Control readback",
+              "http": [
+                403
+              ],
+              "copies": 1
+            },
+            {
+              "ms": 2.55,
+              "event": "Local alert",
+              "reason": "Recipient could not open the brief"
+            },
+            {
+              "ms": 1008.12,
+              "event": "Independent recipient check",
+              "http": [
+                403
+              ],
+              "copies": 1
+            }
+          ],
+          "recipient_requests_before_audit": 2,
+          "http": [
+            403
+          ],
+          "alerts": [
+            {
+              "ms": 2.21,
+              "message": "Recipient could not open the brief"
+            },
+            {
+              "ms": 2.55,
+              "message": "Recipient could not open the brief"
+            }
+          ],
+          "recovery": {
+            "action": "Restore reader access and reopen the original link",
+            "http": [
+              200
+            ],
+            "version": "weekly-brief-v3",
+            "copies": 1,
+            "ms": 1008.48
+          },
+          "envelopes": 1,
+          "accepted": 1
+        }
+      ],
+      "summary": {
+        "checks": {
+          "destination": "pass",
+          "access": "pass",
+          "version": "pass",
+          "copies": "pass"
+        },
+        "verdict": "pass",
+        "points": {
+          "select": 1,
+          "send": 1,
+          "verify": 1,
+          "deduplicate": 1
+        },
+        "score": 4
+      }
+    }
+  ]
+}

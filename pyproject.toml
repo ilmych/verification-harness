@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "verification-harness"
 version = "0.1.0"
 description = "Contract-first AI verification harness: Layer 0 deterministic pre-screens, isolated 1-item x 1-criterion judges, held-out calibration metrics, and content-hashed regression locks."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Ilma Cohadzic" }]
 
@@ -16,3 +16,9 @@ verification-harness = "verification_harness.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"verification_harness.lab" = ["*.json", "*.html", "*.css", "*.js"]
+
+[tool.setuptools.data-files]
+"share/verification-harness" = ["data/calibration_set.json", "data/regression_lock.json"]

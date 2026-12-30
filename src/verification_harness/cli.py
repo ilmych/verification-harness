@@ -6,11 +6,19 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import sysconfig
 
 from .calibration import evaluate_calibration, load_calibration_dataset, load_regression_lock, verify_regression_lock
 from .runner import VerificationRunner
+from .lab import commands
 
-DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+# Keep source runs pinned to their checkout, including when a fixture goes missing.
+_PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DATA_DIR = (
+    _PACKAGE_ROOT.parent / "data"
+    if _PACKAGE_ROOT.name == "src"
+    else Path(sysconfig.get_path("data")) / "share" / "verification-harness"
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,7 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     p_lock.add_argument("--dataset", type=Path, default=DEFAULT_DATA_DIR / "calibration_set.json")
     p_lock.add_argument("--lock", type=Path, default=DEFAULT_DATA_DIR / "regression_lock.json")
 
+    commands.register(sub)
     args = parser.parse_args(argv)
+    if args.command in commands.COMMANDS:
+        try:
+            return commands.execute(args)
+        except (ValueError, ImportError, OSError, LookupError, RuntimeError, TypeError) as exc:
+            parser.error(f"{args.command}: {exc}")
     runner = VerificationRunner()
     cases = load_calibration_dataset(args.dataset)
     summary = evaluate_calibration(runner, cases)
