@@ -382,7 +382,7 @@ function editTool(row=null,initial=null){
   if(row){
     const remove=button(actions,"Remove entry",async()=>{
       if(remove.textContent==="Remove entry"){remove.textContent="Confirm removal";return}
-      await saveManual(manual.filter(x=>x.id!==row.id));selected=run.rows[0].id;modal.close();navigate("scorecard");
+      await saveManual(prev=>prev.filter(x=>x.id!==row.id));selected=run.rows[0].id;modal.close();navigate("scorecard");
     },"danger");
   }
   f.onsubmit=async e=>{
@@ -390,8 +390,7 @@ function editTool(row=null,initial=null){
     const data=capture(),id=row?.id||"entry-"+Date.now();
     const entry={manual:true,name:name.value.trim(),id,version:version.value.trim(),setup:setup.value,work:work.value,signal:signal.value,bounds:bounds.value,
                  trials:[data],summary:evaluate(data)};
-    const next=row?manual.map(x=>x.id===id?entry:x):[...manual,entry];
-    await saveManual(next);selected=id;modal.close();navigate("scorecard");
+    await saveManual(prev=>row?prev.map(x=>x.id===id?entry:x):[...prev,entry]);selected=id;modal.close();navigate("scorecard");
   };
 }
 function showMethod(){
@@ -438,7 +437,7 @@ function validateCase(o){
     check(o.steps,stepKeys);
     for(const step of Object.values(o.steps)){
       check(step,["state","evidence"]);
-      if(!["auto","manual","failed","unknown"].includes(step.state??"unknown")||typeof (step.evidence??"")!=="string")throw Error("Invalid step evidence.");
+      if(!["auto","manual","failed","unknown"].includes(step.state===undefined?"unknown":step.state)||typeof (step.evidence??"")!=="string")throw Error("Invalid step evidence.");
     }
   }
   return o;
@@ -499,9 +498,8 @@ function loadDialog(mode){
       const data=JSON.parse(raw.value);
       if(mode==="case"){rubricCase=validateCase(data);navigate("rubric")}
       else{
-        await loaded;
         const incoming=importManual(data);
-        await saveManual([...manual,...incoming]);selected=incoming[0].id;navigate("scorecard");
+        await saveManual(prev=>[...prev,...incoming]);selected=incoming[0].id;navigate("scorecard");
       }
       modal.close();
     }catch(e){err.textContent="Could not load. "+e.message}
@@ -514,11 +512,17 @@ function navigate(view){
   }
   main.replaceChildren();({scorecard:showScorecard,rubric:showRubric,method:showMethod})[view]();
 }
-async function saveManual(rows){
-  await loaded;
-  manual=rows;
-  try{if(storage){await storage.set(rows);return}}catch{storage=null;storageKind="session"}
-  notify("Session only. Export your entries to keep a copy.");
+let saveQueue=Promise.resolve();
+function saveManual(update){
+  const runSave=async()=>{
+    await loaded;
+    const rows=typeof update==="function"?update(manual):update;
+    manual=rows;
+    try{if(storage){await storage.set(rows);return}}catch{storage=null;storageKind="session"}
+    notify("Session only. Export your entries to keep a copy.");
+  };
+  saveQueue=saveQueue.then(runSave,runSave);
+  return saveQueue;
 }
 async function restore(){
   const key="verification-lab-tools-v1";
