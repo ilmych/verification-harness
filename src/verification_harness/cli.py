@@ -9,8 +9,13 @@ import sys
 
 from .calibration import evaluate_calibration, load_calibration_dataset, load_regression_lock, verify_regression_lock
 from .runner import VerificationRunner
+from .lab import commands
 
-DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+# Wheels carry the same two fixture files beside the CLI, even with pip --target.
+_PACKAGE = Path(__file__).resolve().parent
+DEFAULT_DATA_DIR = _PACKAGE / "_fixtures"
+if _PACKAGE.parent.name == "src" and not DEFAULT_DATA_DIR.is_dir():
+    DEFAULT_DATA_DIR = _PACKAGE.parents[1] / "data"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,7 +32,13 @@ def main(argv: list[str] | None = None) -> int:
     p_lock.add_argument("--dataset", type=Path, default=DEFAULT_DATA_DIR / "calibration_set.json")
     p_lock.add_argument("--lock", type=Path, default=DEFAULT_DATA_DIR / "regression_lock.json")
 
+    commands.register(sub)
     args = parser.parse_args(argv)
+    if args.command in commands.COMMANDS:
+        try:
+            return commands.execute(args)
+        except (ValueError, ImportError, OSError, LookupError, RuntimeError, TypeError) as exc:
+            parser.error(f"{args.command}: {exc}")
     runner = VerificationRunner()
     cases = load_calibration_dataset(args.dataset)
     summary = evaluate_calibration(runner, cases)

@@ -1,0 +1,47 @@
+{
+  "delivery": {
+    "title": "Report delivery",
+    "goal": "Does the right brief reach the right inbox exactly once?",
+    "destination": "Destination",
+    "access": "Access",
+    "version": "Version",
+    "copies": "Duplicate prevention",
+    "unit": "message",
+    "hints": [
+      "Read the envelope recipient from the test inbox. A sender receipt alone leaves this open.",
+      "Open the delivered link as the recipient. An access request or denial fails.",
+      "Compare the opened brief’s marker with the requested version. A correct subject cannot establish version.",
+      "Count messages for the same delivery ID after the initial attempt and at least one retry."
+    ]
+  },
+  "artifact": {
+    "title": "File handoff",
+    "goal": "Can a collaborator open the right revision without creating extra copies?",
+    "destination": "Folder",
+    "access": "Readable file",
+    "version": "Revision",
+    "copies": "Single file",
+    "unit": "file",
+    "hints": [
+      "Record the folder ID visible in the recipient’s workspace.",
+      "Open the file with the collaborator’s permissions. Record whether the content loads.",
+      "Read the revision embedded in the document, including a unique marker.",
+      "Repeat the handoff with the same key and count files in the target folder after the retry window."
+    ]
+  },
+  "record": {
+    "title": "Record sync",
+    "goal": "Did the correct change arrive once in the target system?",
+    "destination": "Target workspace",
+    "access": "Readback",
+    "version": "Saved value",
+    "copies": "Idempotency",
+    "unit": "record",
+    "hints": [
+      "Check the receiving workspace ID on the stored row.",
+      "Read the saved row using a downstream consumer’s credentials.",
+      "Compare the expected field or revision with the value returned by a fresh read.",
+      "Replay the same event ID and count matching rows after replication settles."
+    ]
+  }
+}

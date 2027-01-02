@@ -4,6 +4,16 @@ A zero-dependency Python reference implementation of the verification architectu
 
 > **How this was built:** I work AI-first. I specified the architecture, contracts, failure modes, calibration rules, and lock boundaries; AI coding agents wrote the Python implementation under automated tests and CI regression locks. Every sample item in `data/` is 100% synthetic (no proprietary prompts, datasets, or employer code).
 
+## Verification Lab
+
+[Open the quick start](./docs/verification-lab.md) to try the interactive rubric, classify shuffled cases and compare four delivery workflows. The included [SMTP benchmark](./data/delivery/smtp-v1.json) records synthetic inbox observations for three open-source senders and a reference workflow. The verdict measures the recipient's outcome. A separate score measures which steps the tool automated.
+
+```sh
+PYTHONPATH=src python3 -m verification_harness scorecard "data/delivery/smtp-v1.json" --html "lab.html"
+```
+
+Open `lab.html` locally. Only a fresh SMTP collection requires the optional pinned packages.
+
 ## What It Demonstrates
 
 1. **Input-readiness halt (`unevaluable != zero`)** — Missing or truncated source text halts evaluation as `unevaluable` before any model call so broken inputs are never silently scored as failed outputs.
@@ -33,7 +43,7 @@ PYTHONPATH=src python3 -m verification_harness verify-lock
 | [`src/verification_harness/deterministic.py`](./src/verification_harness/deterministic.py) | Layer 0 gates: input readiness, placeholders, negation-aware quote grounding, percentage/currency/unit fidelity |
 | [`src/verification_harness/runner.py`](./src/verification_harness/runner.py) | Layer 0 short-circuit + isolated 1-item x 1-criterion judge loop, SHA-256 idempotency cache, offline demo judge + `OpenAICompatibleJudge` HTTP adapter |
 | [`src/verification_harness/calibration.py`](./src/verification_harness/calibration.py) | Separate good-acceptance / bad-rejection metrics, Wilson 95% CIs, surface-split reporting, cost projection, hash-lock verifier |
-| [`src/verification_harness/cli.py`](./src/verification_harness/cli.py) | CLI (`calibrate` and `verify-lock`) |
+| [`src/verification_harness/cli.py`](./src/verification_harness/cli.py) | CLI for calibration and [Verification Lab](./docs/verification-lab.md) |
 | [`data/calibration_set.json`](./data/calibration_set.json) | 48 synthetic labeled calibration items across EdTech, Fintech, and Clinical surfaces |
 | [`data/regression_lock.json`](./data/regression_lock.json) | Locked prompt hashes and minimum acceptance/rejection floors enforced in [GitHub Actions CI](./.github/workflows/ci.yml) |
 
