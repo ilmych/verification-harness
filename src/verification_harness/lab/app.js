@@ -392,10 +392,10 @@ function editTool(row=null,initial=null){
     saving=true;
     try{
       await loaded;
-      const data=capture(),id=row?.id||"entry-"+Date.now();
+      const data=capture(),id=row?.id||"entry-"+Date.now()+"-"+(++entrySeq);
       const entry={manual:true,name:name.value.trim(),id,version:version.value.trim(),setup:setup.value,work:work.value,signal:signal.value,bounds:bounds.value,
                    trials:[data],summary:evaluate(data)};
-      await saveManual(prev=>prev.some(x=>x.id===id)?prev.map(x=>x.id===id?entry:x):[...prev,entry]);selected=id;modal.close();navigate("scorecard");
+      await saveManual(prev=>row?prev.map(x=>x.id===id?entry:x):[...prev,entry]);selected=id;modal.close();navigate("scorecard");
     }finally{saving=false}
   };
 }
@@ -454,7 +454,7 @@ function importManual(value){
     if(!r.manual||!Array.isArray(r.trials)||r.trials.length!==1)throw Error("Expected a single self-reported trial per entry.");
     const c=validateCase(r.trials[0]);
     if(!present(r.name)||!present(r.version)||c.rubric!=="delivery"||!c.steps||!stepKeys.every(k=>c.steps[k]))throw Error("Incomplete tool entry.");
-    const entry={manual:true,id:"entry-"+Date.now()+"-"+i,trials:[c],summary:evaluate(c)};
+    const entry={manual:true,id:"entry-"+Date.now()+"-"+(++entrySeq),trials:[c],summary:evaluate(c)};
     for(const k of ["name","version","setup","work","signal","bounds"])entry[k]=String(r[k]??"").slice(0,1200);
     return entry;
   });
@@ -521,7 +521,7 @@ function navigate(view){
   }
   main.replaceChildren();({scorecard:showScorecard,rubric:showRubric,method:showMethod})[view]();
 }
-let saveQueue=Promise.resolve();
+let entrySeq=0,saveQueue=Promise.resolve();
 function saveManual(update){
   const runSave=async()=>{
     await loaded;
