@@ -1,6 +1,6 @@
 "use strict";
 const payload = JSON.parse(document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT).nextNode().data.match(/\{[\s\S]*\}/)[0]);
-const {run,pack,examples,needs} = payload;
+const {run,pack,examples,needs,accessDenied} = payload;
 const stepNames = {select:"Select",send:"Send",verify:"Verify",deduplicate:"Deduplicate"};
 const stepKeys = Object.keys(stepNames);
 const checkKeys = ["destination","access","version","copies"];
@@ -58,6 +58,13 @@ function state(parent,v){
 }
 function present(x){return typeof x==="string"&&x.trim().length>0}
 function collapse(values){return values.includes("fail")?"fail":values.every(x=>x==="pass")?"pass":"unevaluable"}
+function recipientAccess(c){
+  const access=c.observed?.access,codes=c.http;
+  if(codes==null)return access;
+  if(!Array.isArray(codes)||!codes.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error("Invalid value for http");
+  if(access===false||codes.some(n=>n!==200))return false;
+  return codes.length?access:null;
+}
 function evaluate(c){
   const exp=c.expected||{},obs=c.observed||{};
   function same(k){return present(exp[k])&&present(obs[k])?(exp[k]===obs[k]?"pass":"fail"):"unevaluable"}
@@ -67,8 +74,9 @@ function evaluate(c){
     if(n>1)duplicate="fail";
     else if(obs.window_closed===true&&Number.isSafeInteger(obs.attempts)&&obs.attempts>=2)duplicate=n===1?"pass":"fail";
   }
-  const checks={destination:same("destination"),access:typeof obs.access==="boolean"?(obs.access?"pass":"fail"):"unevaluable",
-    version:obs.access===true?same("version"):"unevaluable",copies:duplicate};
+  const access=recipientAccess(c);
+  const checks={destination:same("destination"),access:typeof access==="boolean"?(access?"pass":"fail"):"unevaluable",
+    version:access===true?same("version"):"unevaluable",copies:duplicate};
   const points={};
   for(const k of stepKeys){
     const step=c.steps?.[k],tested=collapse(needs[k].map(f=>checks[f]));
@@ -94,18 +102,15 @@ function caseText(c,key,status){
   const v=c.observed||{},e=c.expected||{};
   if(status==="unevaluable"){
     if(key==="copies"&&v.copies!=null)return "Complete the retry and close the window.";
-    if(key==="version"&&!v.access)return "A readable copy is needed.";
+    if(key==="access"&&c.http?.length===0)return "No HTTP response recorded.";
+    if(key==="version"&&!recipientAccess(c))return "A readable copy is needed.";
     return "Evidence incomplete.";
   }
   if(key==="destination")return v.destination+(status==="fail"?" · Expected "+e.destination:"");
   if(key==="access"){
-    if(Array.isArray(c.http)){
-      if(!c.http.length)return "No HTTP response recorded.";
-      const failures=c.http.filter(code=>code!==200);
-      if(failures.length)return "Recipient access failed (HTTP "+failures.join(", ")+").";
-      if(v.access)return "Recipient opened the link (HTTP 200).";
-    }
-    return v.access?"Readback succeeded.":"Recipient access failed.";
+    if(status==="pass")return c.http?.length?"Recipient opened the link (HTTP 200).":"Readback succeeded.";
+    const failures=c.http?.filter(code=>code!==200);
+    return failures?.length?"Recipient access failed (HTTP "+failures.join(", ")+").":"Recipient access failed.";
   }
   if(key==="version")return v.version+(status==="fail"?" · Expected "+e.version:"");
   return v.copies+" "+(v.copies===1?pack[c.rubric].unit:pack[c.rubric].unit+"s")+" after "+(v.attempts??"unknown")+" attempts.";
@@ -161,9 +166,19 @@ function medianWorkMs(r){
   const m=Math.floor(times.length/2);
   return Number(((times[m]+times[Math.floor((times.length-1)/2)])/2).toFixed(2));
 }
+function detectedRevocation(t){
+  if(!t.alerts.length||!(t.recipient_requests_before_audit>0))return false;
+  const signals=t.events.filter((signal,i)=>{
+    const read=t.events[i-1];
+    return read?.event==="Control readback"&&read.http.length===1&&read.http[0]===403&&
+      signal.event==="Local alert"&&signal.reason===accessDenied;
+  });
+  return signals.length===t.alerts.length&&t.alerts.every((alert,i)=>
+    alert.message===accessDenied&&alert.ms===signals[i].ms);
+}
 function revokeText(r){
   if(r.manual)return r.signal||"Unrecorded";
-  const trials=r.revoked, detected=trials.filter(t=>t.alerts.length);
+  const trials=r.revoked, detected=trials.filter(detectedRevocation);
   if(!detected.length)return "No alert in "+trials.length+" trials · "+run.watch_ms+" ms after each retry.";
   const ms=detected.map(t=>t.alerts[0].ms);
   return detected.length+"/"+trials.length+" alerts · first signal in "+Math.min(...ms)+"–"+Math.max(...ms)+" ms.";
@@ -258,7 +273,7 @@ function evidenceForm(parent,c){
   const closed=yn(g,"Retry window closed",obs.window_closed,"Yes","No");
   const asBool=f=>f.value===""?null:f.value==="y";
   const number=f=>f.value===""?null:f.valueAsNumber;
-  return ()=>({rubric:c.rubric,expected:{destination:target(),version:expected()},
+  return ()=>({rubric:c.rubric,...(c.http===undefined?{}:{http:c.http}),expected:{destination:target(),version:expected()},
     observed:{destination:dest()||null,access:asBool(access),version:version()||null,
       copies:number(copies),attempts:number(attempts),window_closed:asBool(closed)}});
 }
@@ -412,6 +427,7 @@ function validateCase(o){
   if(!obj(o)||typeof o.rubric!=="string"||!Object.hasOwn(pack,o.rubric))throw Error("Select a supported rubric.");
   if(o.expected===undefined)o.expected={};if(o.observed===undefined)o.observed={};
   check(o.expected,["destination","version"]);check(o.observed,[...checkKeys,"attempts","window_closed"]);
+  recipientAccess(o);
   for(const [k,v] of [...Object.entries(o.expected),...Object.entries(o.observed)]){
     if(v==null)continue;
     const ok=["copies","attempts"].includes(k)?Number.isSafeInteger(v)&&v>=0:
@@ -520,7 +536,7 @@ async function restore(){
       saved=JSON.parse(localStorage.getItem(key)||"[]");
       storage={set:rows=>localStorage.setItem(key,JSON.stringify(rows))};storageKind="this browser";
     }
-    if(saved?.length)manual=[...importManual(saved),...manual];
+    if(saved?.length)manual=importManual(saved);
   }catch{storage=null;storageKind="session"}
 
   if(current==="scorecard"&&manual.length)navigate("scorecard");

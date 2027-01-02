@@ -70,11 +70,20 @@ def validate_trial(case, denied, control, watch_ms, seen):
         "Send receipts disagree with attempts",
     )
     count = obs["copies"]
+    envelopes = case["envelopes"]
+    destinations = {
+        addr.strip()
+        for addr in (obs.get("destination") or "").split(", ")
+        if addr.strip()
+    }
     codes = case["http"]
     status = 403 if denied else 200
     require(
-        count > 0
-        and case["envelopes"] >= count
+        type(envelopes) is int
+        and envelopes >= count > 0
+        and READER in destinations
+        and (envelopes == count or len(destinations) > 1)
+        and len(codes) == count
         and codes == [status] * count
         and obs["access"] is (not denied)
         and (not denied or obs["version"] is None),
@@ -84,6 +93,7 @@ def validate_trial(case, denied, control, watch_ms, seen):
     require(
         audit["event"] == "Independent recipient check"
         and audit["http"] == codes
+        and type(audit["copies"]) is int
         and audit["copies"] == count,
         "Independent check disagrees with recorded results",
     )
@@ -91,6 +101,7 @@ def validate_trial(case, denied, control, watch_ms, seen):
         recovery = case["recovery"]
         require(
             recovery["http"] == [200] * count
+            and type(recovery["copies"]) is int
             and recovery["copies"] == count
             and recovery["version"] == BRIEFS[VERSION]
             and elapsed(recovery["ms"]) >= times[-1]
@@ -103,7 +114,10 @@ def validate_trial(case, denied, control, watch_ms, seen):
     reads = [e for e in events if e["event"] == "Control readback"]
     require(
         len(reads) == (2 if control else 0)
-        and all(e["http"] == [status] and e["copies"] == 1 for e in reads)
+        and all(
+            e["http"] == [status] and type(e["copies"]) is int and e["copies"] == 1
+            for e in reads
+        )
         and case["recipient_requests_before_audit"] == len(reads),
         "Inconsistent workflow readback",
     )
@@ -132,6 +146,7 @@ def validate_trial(case, denied, control, watch_ms, seen):
         require(
             case["accepted"] == 1
             and count == 1
+            and result["checks"]["destination"] == "pass"
             and (detected_revocation(case) if denied else not alerts)
             and result["verdict"] == ("fail" if denied else "pass"),
             "Reference control failed",

@@ -23,7 +23,7 @@ from verification_harness.lab.benchmark import (
     score_steps,
     trial,
 )
-from verification_harness.lab.receipts import validate_trial
+from verification_harness.lab.receipts import validate_run, validate_trial
 from verification_harness.lab.senders import READER
 
 
@@ -76,6 +76,39 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "unevaluable")
         stale["observed"]["access"] = True
         self.assertEqual(assess(stale)["verdict"], "fail")
+
+    def test_http_evidence_can_disprove_but_cannot_grant_access(self):
+        steps = recorded()["rows"][-1]["trials"][0]["steps"]
+        for codes, access, verdict in [
+            ([403], True, "fail"),
+            ([200, 403], True, "fail"),
+            ([0], None, "fail"),
+            ([200], False, "fail"),
+            ([200], None, "unevaluable"),
+            ([], True, "unevaluable"),
+            ([], False, "fail"),
+            (None, True, "pass"),
+            ([200], True, "pass"),
+        ]:
+            with self.subTest(http=codes, access=access):
+                self.good["observed"]["access"] = access
+                result = assess(self.good | {"steps": steps, "http": codes})
+                self.assertEqual(result["verdict"], verdict)
+                self.assertEqual(result["checks"]["access"], verdict)
+                self.assertEqual(
+                    result["checks"]["version"],
+                    "pass" if verdict == "pass" else "unevaluable",
+                )
+                self.assertEqual(
+                    result["points"]["verify"],
+                    {"pass": 1, "fail": 0, "unevaluable": None}[verdict],
+                )
+                self.assertEqual(result["score"], 4 if verdict == "pass" else None)
+
+    def test_http_must_be_a_list_of_status_codes(self):
+        for bad in (403, "200", {}, [True], ["200"], [None], [200.5], [-1]):
+            with self.subTest(http=bad), self.assertRaises(ValueError):
+                evaluate(self.good | {"http": bad})
 
     def test_retry_and_window(self):
         for partial in [dict(attempts=1), dict(window_closed=False), dict(attempts=0)]:
@@ -248,6 +281,78 @@ class EvidenceTests(unittest.TestCase):
                     self.assertEqual(case["http"], [200, status])
                     self.assertEqual(assess(case)["checks"]["copies"], "fail")
 
+    def test_rewritten_retry_matches_across_mime_parts_once_per_envelope(self):
+        with Portal() as portal:
+            job = "delivery-id"
+            choices = portal.create(job, False)
+            link = choices["v3"]
+            html = f'<a href="{link}">Open</a>'
+            for plain, status in [
+                (None, 200),
+                ("See the HTML version", 200),
+                (link, 200),
+                (choices["v2"], 0),
+            ]:
+                with self.subTest(plain=plain):
+                    inbox = Inbox()
+                    first, retry = EmailMessage(), EmailMessage()
+                    first["Subject"] = job
+                    first.set_content(link)
+                    retry["Subject"] = "Rewritten subject"
+                    if plain is None:
+                        retry.set_content(html, subtype="html", cte="base64")
+                    else:
+                        retry.set_content(plain)
+                        retry.add_alternative(html, subtype="html")
+                    for msg in (first, retry):
+                        envelope = SimpleNamespace(
+                            content=msg.as_bytes(), rcpt_tos=[READER]
+                        )
+                        asyncio.run(inbox.handle_DATA(None, None, envelope))
+                    messages = inbox.read(job)
+                    self.assertEqual(len(messages), 2)
+                    observed, codes = observe(messages, portal, choices)
+                    self.assertEqual(observed["copies"], 2)
+                    self.assertEqual(codes, [200, status])
+
+    def test_envelopes_must_agree_with_reader_copies_and_destinations(self):
+        for value in (True, 0, 2):
+            run = recorded()
+            run["rows"][-1]["trials"][0]["envelopes"] = value
+            with self.subTest(envelopes=value), self.assertRaises(ValueError):
+                validate_run(run)
+        run = recorded()
+        revoked = run["rows"][0]["revoked"][0]
+        revoked["envelopes"] += 1
+        with self.assertRaises(ValueError):
+            validate_run(run)
+        revoked["observed"]["destination"] = f"{READER}, wrong@example.org"
+        validate_run(run)
+
+    def test_revoked_control_requires_the_intended_destination(self):
+        for destination in (None, "wrong@example.org", f"{READER}, wrong@example.org"):
+            run = recorded()
+            observed = run["rows"][-1]["revoked"][0]["observed"]
+            if destination is None:
+                del observed["destination"]
+            else:
+                observed["destination"] = destination
+            with self.subTest(destination=destination), self.assertRaises(ValueError):
+                validate_run(run)
+
+    def test_boolean_copy_counts_in_recipient_evidence_are_invalid(self):
+        for key in ("Control readback", "Independent recipient check", "recovery"):
+            run = recorded()
+            revoked = run["rows"][-1]["revoked"][0]
+            evidence = (
+                revoked["recovery"]
+                if key == "recovery"
+                else next(e for e in revoked["events"] if e["event"] == key)
+            )
+            evidence["copies"] = True
+            with self.subTest(source=key), self.assertRaises(ValueError):
+                validate_run(run)
+
     def test_unrelated_alert_cannot_verify_revoked_access(self):
         run = recorded()
         row = run["rows"][-1]
@@ -309,6 +414,33 @@ class EvidenceTests(unittest.TestCase):
                     main(["benchmark", "--output", "unused.json", option, value])
                 self.assertEqual(exc.exception.code, 2)
                 install.assert_not_called()
+
+    def test_missing_benchmark_package_leaves_audit_hooks_untouched(self):
+        with (
+            patch(
+                "verification_harness.lab.senders.distribution",
+                side_effect=ImportError("missing sender"),
+            ),
+            patch("sys.addaudithook") as install,
+            redirect_stderr(StringIO()) as error,
+            self.assertRaises(SystemExit) as exc,
+        ):
+            main(["benchmark", "--output", "unused.json"])
+        self.assertEqual(exc.exception.code, 2)
+        self.assertIn("missing sender", error.getvalue())
+        install.assert_not_called()
+
+        with (
+            patch("verification_harness.lab.benchmark.verify_sources"),
+            patch.dict("sys.modules", {"aiosmtpd.smtp": None}),
+            patch("sys.addaudithook") as install,
+            redirect_stderr(StringIO()) as error,
+            self.assertRaises(SystemExit) as exc,
+        ):
+            main(["benchmark", "--output", "unused.json"])
+        self.assertEqual(exc.exception.code, 2)
+        self.assertIn("aiosmtpd", error.getvalue())
+        install.assert_not_called()
 
     def test_scorecard_cli_renders_saved_run_and_rejects_empty_rows(self):
         with TemporaryDirectory() as folder, redirect_stdout(StringIO()):

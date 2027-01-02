@@ -68,8 +68,11 @@ def _combine(statuses):
     )
 
 
-def evaluate(case: dict) -> dict:
-    """A direct observation can fail a partial run. Passing needs complete evidence."""
+def _nonnegative_integer(value):
+    return type(value) is int and 0 <= value <= 9007199254740991
+
+
+def validate_case(case: dict):
     if not isinstance(case, Mapping) or str(case.get("rubric")) not in PACK:
         raise ValueError("Unknown or missing rubric")
     exp = _fields(case.get("expected", {}), {"destination", "version"})
@@ -78,13 +81,24 @@ def evaluate(case: dict) -> dict:
         if value is None:
             continue
         if key in ("attempts", "copies"):
-            valid = type(value) is int and 0 <= value <= 9007199254740991
+            valid = _nonnegative_integer(value)
         elif key in ("access", "window_closed"):
             valid = isinstance(value, bool)
         else:
             valid = isinstance(value, str)
         if not valid:
             raise ValueError(f"Invalid type or range for {key}")
+    codes = case.get("http")
+    if codes is not None and (
+        not isinstance(codes, list) or not all(map(_nonnegative_integer, codes))
+    ):
+        raise ValueError("Invalid type or range for http")
+    return exp, obs
+
+
+def evaluate(case: dict) -> dict:
+    """A direct observation can fail a partial run. Passing needs complete evidence."""
+    exp, obs = validate_case(case)
 
     def match(key):
         if not _present(exp.get(key)) or not _present(obs.get(key)):
@@ -92,6 +106,12 @@ def evaluate(case: dict) -> dict:
         return YES if exp[key] == obs[key] else NO
 
     access = obs.get("access")
+    codes = case.get("http")
+    if codes is not None:
+        if any(code != 200 for code in codes):
+            access = False
+        elif not codes and access is not False:
+            access = None
     count = obs.get("copies")
     copies = UNKNOWN
     if count is not None:
@@ -155,11 +175,18 @@ def summarize(cases: list[dict]) -> dict:
 
 def render(run: dict) -> str:
     """Build a standalone file. Never interpolate observations into HTML or JS."""
+    from .benchmark import ACCESS_DENIED
     from .receipts import validate_run
 
     validate_run(run)
     content = json.dumps(
-        {"run": run, "pack": PACK, "examples": examples(), "needs": NEEDS},
+        {
+            "run": run,
+            "pack": PACK,
+            "examples": examples(),
+            "needs": NEEDS,
+            "accessDenied": ACCESS_DENIED,
+        },
         allow_nan=False,
         ensure_ascii=False,
         separators=(",", ":"),

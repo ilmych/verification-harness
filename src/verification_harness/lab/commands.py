@@ -3,7 +3,6 @@
 import json
 import os
 from pathlib import Path
-import sys
 from tempfile import NamedTemporaryFile
 
 from . import assess, examples, render
@@ -50,12 +49,10 @@ def execute(args):
         print(json.dumps(result, indent=2))
         return {"pass": 0, "fail": 1, "unevaluable": 2}[result["verdict"]]
     elif args.command == "benchmark":
-        from .benchmark import benchmark, restrict_connections, validate_options
+        from .benchmark import benchmark
         from .receipts import validate_run
 
-        validate_options(args.rounds, args.watch_ms)
-        sys.addaudithook(restrict_connections)
-        result = benchmark(args.rounds, args.watch_ms)
+        result = benchmark(args.rounds, args.watch_ms, restrict_network=True)
         validate_run(result)
         save(args.output, json.dumps(result, indent=2, allow_nan=False) + "\n")
         for row in result["rows"]:

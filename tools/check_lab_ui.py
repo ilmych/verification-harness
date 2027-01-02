@@ -1,5 +1,7 @@
 """Exercise the standalone app in Chrome. Run after generating its scorecard."""
 
+import csv
+from io import StringIO
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 import json
@@ -69,6 +71,7 @@ with sync_playwright() as p:
         expect(page.locator("#inspector")).to_contain_text("ms median")
         if name == "Reference":
             expect(page.locator("#inspector")).to_contain_text("through retry readback")
+            expect(page.locator("#inspector")).to_contain_text("alerts · first signal")
         btn("View evidence").click()
         expect(page.locator("dialog[open]")).to_contain_text("403")
         close()
@@ -103,6 +106,8 @@ with sync_playwright() as p:
         expect(page.locator(".flag")).to_have_text("Passed")
     for k, want in [
         ("{}", "Could not load."),
+        ('{"rubric":"delivery","http":"200"}', "Invalid value for http"),
+        ('{"rubric":"delivery","http":[true]}', "Invalid value for http"),
         (
             '{"rubric":"delivery","expected":{},"observed":{"access":"true"}}',
             "Invalid value",
@@ -187,6 +192,25 @@ with sync_playwright() as p:
     assert len(run["rows"]) == 4
     close()
 
+    # Even an alert right after a denied read must identify the access failure.
+    page.evaluate("""() => {
+        const trial = run.rows.at(-1).revoked[0];
+        for (const alert of trial.alerts) alert.message = "Sender returned failure";
+        for (const event of trial.events) {
+            if (event.event === "Local alert") event.reason = "Sender returned failure";
+        }
+    }""")
+    rows.last.click()
+    rounds = run["rounds"]
+    detection = f"{rounds - 1}/{rounds} alerts" if rounds > 1 else "No alert in"
+    expect(page.locator("#inspector")).to_contain_text(detection)
+    btn("Export").click()
+    btn("Scores · CSV").click()
+    scores = list(csv.DictReader(StringIO(field("Export contents").input_value())))
+    assert detection in scores[-1]["Revoked access"]
+    close()
+    page.reload()
+
     view("Rubric")
     case = examples()["clean"]
     case["steps"] = {
@@ -241,18 +265,39 @@ with sync_playwright() as p:
     remove()
 
     view("Rubric")
-    for codes, want in [
-        ([200, 200], "Recipient opened the link (HTTP 200)."),
-        ([403], "Recipient access failed (HTTP 403)."),
-        ([200, 403], "Recipient access failed (HTTP 403)."),
-        ([], "No HTTP response recorded."),
-        (None, "Readback succeeded."),
+    http_cases = []
+    for codes, access, verdict, want in [
+        ([200, 200], True, "pass", "Recipient opened the link (HTTP 200)."),
+        ([403], True, "fail", "Recipient access failed (HTTP 403)."),
+        ([200, 403], True, "fail", "Recipient access failed (HTTP 403)."),
+        ([403], None, "fail", "Recipient access failed (HTTP 403)."),
+        ([200], False, "fail", "Recipient access failed."),
+        ([200], None, "unevaluable", "Evidence incomplete."),
+        ([], True, "unevaluable", "No HTTP response recorded."),
+        (None, True, "pass", "Readback succeeded."),
     ]:
-        sample = examples()["clean"] | {"http": codes}
+        sample = examples()["clean"] | {
+            "http": codes,
+            "steps": run["rows"][-1]["trials"][0]["steps"],
+        }
+        sample["observed"]["access"] = access
+        http_cases.append(sample)
         load_case(sample)
-        expect(page.locator(".checkline").filter(has_text="Access")).to_contain_text(
-            want
-        )
+        label = {"pass": "Passed", "fail": "Failed", "unevaluable": "Unverified"}[
+            verdict
+        ]
+        expect(page.locator(".flag." + verdict)).to_have_text(label)
+        line = page.locator(".checkline").filter(has_text="Access")
+        expect(line.locator(".checkstate." + verdict)).to_contain_text(label)
+        expect(line.locator("span:last-child")).to_have_text(want)
+        assert assess(sample)["verdict"] == verdict
+    load_case(http_cases[1])
+    field("Evidence reference").fill("denied read")
+    assert exported_case()["http"] == [403]
+    btn("Add to scorecard").click()
+    expect(page.locator("dialog .flag.fail")).to_have_text("Failed")
+    expect(page.locator("dialog .result")).to_contain_text("Automation · Open")
+    close()
 
     view("Method")
     expect(page.locator("main a")).to_have_count(3)
@@ -275,7 +320,7 @@ with sync_playwright() as p:
     view("Rubric")
     view("Method")
     assert not errors, errors
-    tests = list(examples().values())
+    tests = list(examples().values()) + http_cases
     no_readback = examples()["stale"]
     del no_readback["observed"]["access"]
     tests.append(no_readback)
