@@ -48,6 +48,17 @@ with sync_playwright() as p:
     def close():
         page.keyboard.press("Escape")
 
+    def load_case(case):
+        btn("Load JSON").click()
+        field("Or paste JSON").fill(json.dumps(case))
+        btn("Load").click()
+
+    def exported_case():
+        btn("Export case").click()
+        case = json.loads(field("Export contents").input_value())
+        close()
+        return case
+
     rows = page.locator("tbody tr")
     expect(rows).to_have_count(4)
     snap("native.png")
@@ -102,9 +113,7 @@ with sync_playwright() as p:
         btn("Load").click()
         expect(page.locator("dialog")).to_contain_text(want)
         close()
-    btn("Load JSON").click()
-    field("Or paste JSON").fill(json.dumps(examples()["duplicate"]))
-    btn("Load").click()
+    load_case(examples()["duplicate"])
     expect(page.locator(".flag")).to_have_text("Failed")
     field("Example").select_option("clean")
     snap("rubric.png", True)
@@ -177,6 +186,74 @@ with sync_playwright() as p:
     run = json.loads(field("Export contents").input_value())
     assert len(run["rows"]) == 4
     close()
+
+    view("Rubric")
+    case = examples()["clean"]
+    case["steps"] = {
+        k: dict(v) for k, v in run["rows"][-1]["trials"][0]["steps"].items()
+    }
+    load_case(case)
+    field("Evidence reference").fill("retry log")
+    assert exported_case() == case | {"notes": "retry log"}
+    field("Copies observed").fill("2")
+    changed = exported_case()
+    assert changed["steps"] == case["steps"] and changed["observed"]["copies"] == 2
+    btn("Add to scorecard").click()
+    for key, step in case["steps"].items():
+        expect(field(key.title())).to_have_value(step["state"])
+        expect(field(key.title() + " evidence")).to_have_value(step["evidence"])
+    close()
+
+    # A one-line input drops CR and LF. Even textareas normalize CRLF to LF.
+    other = examples()["clean"]
+    other["expected"]["version"] += "\r"
+    other["observed"]["destination"] += "\n"
+    load_case(other)
+    field("Evidence reference").fill("raw input")
+    assert exported_case() == other | {"notes": "raw input"}
+
+    case["observed"]["version"] += "\n"
+    case["expected"]["destination"] += "\r\n"
+    case["steps"]["send"]["evidence"] += "\r\nsecond line"
+    load_case(case)
+    expect(page.locator(".flag")).to_have_text("Failed")
+    field("Evidence reference").fill("exact match")
+    assert exported_case() == case | {"notes": "exact match"}
+    btn("Add to scorecard").click()
+    field("Tool name").fill("Line breaks")
+    field("Version or commit").fill("v1")
+    expect(page.locator("dialog .flag")).to_have_text("Failed")
+    btn("Save entry").click()
+    expect(rows.last).to_contain_text("Failed")
+    btn("Edit entry").click()
+    field("Version or commit").fill("v2")
+    btn("Save entry").click()
+    expect(rows.last).to_contain_text("Failed")
+    btn("View evidence").click()
+    btn("Open in rubric").click()
+    assert exported_case() == case | {"notes": "exact match"}
+    field("Observed version").fill(case["expected"]["version"])
+    expect(page.locator(".flag")).to_have_text("Failed")
+    assert exported_case()["expected"] == case["expected"]
+    field("Expected destination").fill(case["observed"]["destination"])
+    expect(page.locator(".flag")).to_have_text("Passed")
+    view("Scorecard")
+    remove()
+
+    view("Rubric")
+    for codes, want in [
+        ([200, 200], "Recipient opened the link (HTTP 200)."),
+        ([403], "Recipient access failed (HTTP 403)."),
+        ([200, 403], "Recipient access failed (HTTP 403)."),
+        ([], "No HTTP response recorded."),
+        (None, "Readback succeeded."),
+    ]:
+        sample = examples()["clean"] | {"http": codes}
+        load_case(sample)
+        expect(page.locator(".checkline").filter(has_text="Access")).to_contain_text(
+            want
+        )
+
     view("Method")
     expect(page.locator("main a")).to_have_count(3)
     expect(page.locator("main")).to_contain_text("one-second throttle")

@@ -9,7 +9,13 @@ from datetime import datetime
 import math
 
 from . import assess, summarize
-from .benchmark import BRIEFS, VERSION, score_steps
+from .benchmark import (
+    BRIEFS,
+    VERSION,
+    detected_revocation,
+    score_steps,
+    validate_options,
+)
 from .senders import READER, SOURCES
 
 
@@ -113,11 +119,20 @@ def validate_trial(case, denied, control, watch_ms, seen):
     )
     if control:
         require(
-            len(sends) == 1
-            and sends[0]["attempt"] == 1
-            and case["accepted"] == 1
+            [e["event"] for e in events if e["event"] != "Local alert"]
+            == [
+                "Send returned",
+                "Control readback",
+                "Existing delivery ID found",
+                "Control readback",
+                "Independent recipient check",
+            ],
+            "Expected a control readback after each attempt",
+        )
+        require(
+            case["accepted"] == 1
             and count == 1
-            and bool(alerts) == denied
+            and (detected_revocation(case) if denied else not alerts)
             and result["verdict"] == ("fail" if denied else "pass"),
             "Reference control failed",
         )
@@ -130,13 +145,7 @@ def validate_run(run):
         )
         datetime.fromisoformat(run["started"])
         rounds, watch_ms = run["rounds"], run["watch_ms"]
-        require(
-            type(rounds) is int
-            and 1 <= rounds <= 20
-            and type(watch_ms) is int
-            and 100 <= watch_ms <= 10000,
-            "Invalid rounds or window",
-        )
+        validate_options(rounds, watch_ms)
         require(isinstance(run["python"], str) and run["python"], "Missing runtime")
         rows = run["rows"]
         require(
@@ -173,8 +182,11 @@ def validate_run(run):
                     normal["steps"] == score_steps(key, normal, revoked),
                     "Unsupported step credit",
                 )
+            summary = row["summary"]
+            totals = [summary["score"], *summary["points"].values()]
             require(
-                summarize(trials) == row["summary"],
+                all(v is None or type(v) is int for v in totals)
+                and summarize(trials) == summary,
                 "Stored totals disagree with evidence",
             )
     except (KeyError, TypeError, IndexError, AttributeError, OverflowError) as exc:

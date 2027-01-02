@@ -9,6 +9,7 @@ from email import policy
 from email.parser import BytesParser
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import pairwise
 import platform
 from secrets import token_hex
 from threading import Lock, Thread
@@ -19,6 +20,7 @@ from .senders import HOST, READER, SOURCES, configure, verify_sources
 
 BRIEFS = {"v2": "weekly-brief-v2", "v3": "weekly-brief-v3"}
 VERSION = "v3"
+ACCESS_DENIED = "Recipient could not open the brief"
 
 
 def restrict_connections(event, args):
@@ -34,21 +36,25 @@ class Inbox:
 
     def __init__(self):
         self._lock = Lock()
-        self._messages = {}
+        self._messages = []
 
     async def handle_DATA(self, server, session, envelope):
         msg = BytesParser(policy=policy.default).parsebytes(envelope.content)
         part = msg.get_body(preferencelist=("plain",))
         link = part.get_content().strip() if part is not None else ""
         with self._lock:
-            self._messages.setdefault(str(msg["Subject"]), []).append(
-                (tuple(envelope.rcpt_tos), link)
-            )
+            self._messages.append((str(msg["Subject"]), tuple(envelope.rcpt_tos), link))
         return "250 accepted by the isolated inbox"
 
-    def read(self, subject):
+    def read(self, job):
+        # A retry may rewrite the subject. Count each envelope once, even if
+        # the delivery ID appears in both the subject and the fixture URL.
         with self._lock:
-            return list(self._messages.get(subject, []))
+            return [
+                (addresses, link)
+                for subject, addresses, link in self._messages
+                if job in subject or f"/{job}/" in link
+            ]
 
 
 class Portal:
@@ -164,15 +170,15 @@ def trial(key, client, inbox, portal, *, denied, watch_ms):
     for attempt in (1, 2):
         if reference:
             target = choices[VERSION]
-            if inbox.read(subject):
+            if inbox.read(job):
                 emit("Existing delivery ID found", attempt=attempt)
             else:
                 ok = client.send(subject, target)
                 emit("Send returned", accepted=ok, attempt=attempt)
-            seen, codes = observe(inbox.read(subject), portal, choices)
+            seen, codes = observe(inbox.read(job), portal, choices)
             emit("Control readback", http=codes, copies=seen["copies"])
             if seen["access"] is False:
-                alert("Recipient could not open the brief")
+                alert(ACCESS_DENIED)
             elif any(seen[k] != v for k, v in expected.items()) or seen["copies"] != 1:
                 alert("Recipient evidence does not match the request")
         else:
@@ -183,7 +189,7 @@ def trial(key, client, inbox, portal, *, denied, watch_ms):
     sleep(watch_ms / 1000)
     window = elapsed()
     before_audit = len(portal.requests) - before_requests
-    messages = inbox.read(subject)
+    messages = inbox.read(job)
     observed, codes = observe(messages, portal, choices)
     observed.update(attempts=2, window_closed=True)
     emit("Independent recipient check", http=codes, copies=observed["copies"])
@@ -191,7 +197,7 @@ def trial(key, client, inbox, portal, *, denied, watch_ms):
     if denied:
         # Separate operator action after measuring the sender's response. Never resend.
         portal.create(job, denied=False)
-        restored, after_codes = observe(inbox.read(subject), portal, choices)
+        restored, after_codes = observe(inbox.read(job), portal, choices)
         recovery = {
             "action": "Restore reader access and reopen the original link",
             "http": after_codes,
@@ -215,6 +221,20 @@ def trial(key, client, inbox, portal, *, denied, watch_ms):
     }
 
 
+def detected_revocation(case):
+    """Only the workflow's own denied readback can substantiate an access alert."""
+    if not case["alerts"] or case["recipient_requests_before_audit"] <= 0:
+        return False
+    return case["alerts"] == [
+        {"ms": signal["ms"], "message": ACCESS_DENIED}
+        for read, signal in pairwise(case["events"])
+        if read["event"] == "Control readback"
+        and read["http"] == [403]
+        and signal["event"] == "Local alert"
+        and signal["reason"] == ACCESS_DENIED
+    ]
+
+
 def score_steps(key, normal, revoked):
     def step(state, evidence):
         return {"state": state, "evidence": evidence}
@@ -223,9 +243,7 @@ def score_steps(key, normal, revoked):
     reads = normal["recipient_requests_before_audit"]
     observed = normal["observed"]
     replayed = any(e["event"] == "Existing delivery ID found" for e in normal["events"])
-    detected = (
-        bool(revoked["alerts"]) and revoked["recipient_requests_before_audit"] > 0
-    )
+    detected = detected_revocation(revoked)
     return {
         "select": step(
             "auto" if reference else "manual",
@@ -286,7 +304,8 @@ def compare(inbox, port, rounds, watch_ms):
                             f"{key}: incomplete delivery or fault injection. No report written."
                         )
                     if control and (
-                        assess(normal)["verdict"] != "pass" or not revoked["alerts"]
+                        assess(normal)["verdict"] != "pass"
+                        or not detected_revocation(revoked)
                     ):
                         raise RuntimeError(
                             "Reference control failed. No report written."
@@ -328,9 +347,18 @@ async def _collect(rounds, watch_ms):
         return await asyncio.to_thread(compare, inbox, port, rounds, watch_ms)
 
 
-def benchmark(rounds=3, watch_ms=1000):
-    if not 1 <= rounds <= 20 or not 100 <= watch_ms <= 10000:
+def validate_options(rounds, watch_ms):
+    if not (
+        type(rounds) is int
+        and 1 <= rounds <= 20
+        and type(watch_ms) is int
+        and 100 <= watch_ms <= 10000
+    ):
         raise ValueError("Use 1–20 rounds and a 100–10000 ms quiet window")
+
+
+def benchmark(rounds=3, watch_ms=1000):
+    validate_options(rounds, watch_ms)
     verify_sources()
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows = asyncio.run(_collect(rounds, watch_ms))

@@ -2,12 +2,29 @@
 
 from __future__ import annotations
 
+import asyncio
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
+from email.message import EmailMessage
+from io import StringIO
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
+from verification_harness.cli import main
 from verification_harness.lab import assess, evaluate, examples, render, summarize
+from verification_harness.lab.benchmark import (
+    Inbox,
+    Portal,
+    observe,
+    score_steps,
+    trial,
+)
+from verification_harness.lab.receipts import validate_trial
+from verification_harness.lab.senders import READER
 
 
 def recorded():
@@ -199,10 +216,115 @@ class EvidenceTests(unittest.TestCase):
                         case["recipient_requests_before_audit"], 2 if control else 0
                     )
 
-    def test_reader_never_follows_unrecognized_link(self):
-        from verification_harness.lab.benchmark import Portal, observe
-        from verification_harness.lab.senders import READER
+    def test_changed_subject_retry_is_still_a_duplicate(self):
+        inbox = Inbox()
 
+        def send(subject, link):
+            title, body = next(attempts)
+            message = EmailMessage()
+            message["Subject"] = title.format(subject)
+            message.set_content(body.format(link))
+            envelope = SimpleNamespace(content=message.as_bytes(), rcpt_tos=[READER])
+            asyncio.run(inbox.handle_DATA(None, None, envelope))
+            return True
+
+        with Portal() as portal:
+            for title, body, status in [
+                ("Re: {}", "{}", 200),
+                ("Entirely different subject", "{}", 200),
+                ("Re: {}", "unrecognized link", 0),
+            ]:
+                with self.subTest(subject=title, body=body):
+                    attempts = iter([("{}", "{}"), (title, body)])
+                    case = trial(
+                        "mailer",
+                        SimpleNamespace(send=send),
+                        inbox,
+                        portal,
+                        denied=False,
+                        watch_ms=0,
+                    )
+                    self.assertEqual(case["envelopes"], 2)
+                    self.assertEqual(case["http"], [200, status])
+                    self.assertEqual(assess(case)["checks"]["copies"], "fail")
+
+    def test_unrelated_alert_cannot_verify_revoked_access(self):
+        run = recorded()
+        row = run["rows"][-1]
+        normal, revoked = row["trials"][0], row["revoked"][0]
+        for alert in revoked["alerts"]:
+            alert["message"] = "Sender returned failure"
+        for event in revoked["events"]:
+            if event["event"] == "Local alert":
+                event["reason"] = "Sender returned failure"
+        with self.subTest(check="credit"):
+            self.assertEqual(
+                score_steps("reference", normal, revoked)["verify"]["state"], "manual"
+            )
+        with self.subTest(check="receipt"), self.assertRaises(ValueError):
+            validate_trial(revoked, True, True, run["watch_ms"], set())
+
+    def test_revocation_alert_requires_a_denied_workflow_read(self):
+        row = recorded()["rows"][-1]
+        revoked = row["revoked"][0]
+        for event in revoked["events"]:
+            if event["event"] == "Control readback":
+                event["http"] = [200]
+        steps = score_steps("reference", row["trials"][0], revoked)
+        self.assertEqual(steps["verify"]["state"], "manual")
+
+    def test_control_reads_must_follow_their_own_attempts(self):
+        for order in ((1, 0, 2, 3), (0, 2, 1, 3), (0, 1, 3, 2)):
+            run = recorded()
+            events = run["rows"][-1]["trials"][0]["events"]
+            # Keep all timestamps monotonic, including the quiet window.
+            events[:-1] = [
+                events[i] | {"ms": slot["ms"]}
+                for i, slot in zip(order, events[:-1], strict=True)
+            ]
+            with self.subTest(order=order), self.assertRaises(ValueError):
+                render(run)
+
+    def test_summary_does_not_accept_booleans_as_numbers(self):
+        for key in ("score", "send", "verify"):
+            run = recorded()
+            summary = run["rows"][0]["summary"]
+            totals = summary if key == "score" else summary["points"]
+            totals[key] = bool(totals[key])
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                render(run)
+
+    def test_invalid_benchmark_options_leave_audit_hooks_untouched(self):
+        for option, value in [
+            ("--rounds", "0"),
+            ("--rounds", "21"),
+            ("--watch-ms", "99"),
+            ("--watch-ms", "10001"),
+        ]:
+            with (
+                self.subTest(option=option, value=value),
+                patch("sys.addaudithook") as install,
+            ):
+                with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exc:
+                    main(["benchmark", "--output", "unused.json", option, value])
+                self.assertEqual(exc.exception.code, 2)
+                install.assert_not_called()
+
+    def test_scorecard_cli_renders_saved_run_and_rejects_empty_rows(self):
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            source = Path(folder) / "run.json"
+            html = Path(folder) / "lab.html"
+            args = ["scorecard", str(source), "--html", str(html)]
+            source.write_text(json.dumps(recorded() | {"rows": []}), encoding="utf8")
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exc:
+                main(args)
+            self.assertEqual(exc.exception.code, 2)
+            self.assertFalse(html.exists())
+            source.write_text(json.dumps(recorded()), encoding="utf8")
+            self.assertEqual(main(args), 0)
+            self.assertEqual(html.read_text(encoding="utf8"), render(recorded()))
+
+    def test_reader_never_follows_unrecognized_link(self):
         with Portal() as portal:
             targets = portal.create("case", False)
             for dest, link in (

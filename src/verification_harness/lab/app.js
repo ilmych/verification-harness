@@ -98,7 +98,15 @@ function caseText(c,key,status){
     return "Evidence incomplete.";
   }
   if(key==="destination")return v.destination+(status==="fail"?" · Expected "+e.destination:"");
-  if(key==="access")return v.access?(c.http?"Recipient opened the link (HTTP 200).":"Readback succeeded."):"Recipient access failed.";
+  if(key==="access"){
+    if(Array.isArray(c.http)){
+      if(!c.http.length)return "No HTTP response recorded.";
+      const failures=c.http.filter(code=>code!==200);
+      if(failures.length)return "Recipient access failed (HTTP "+failures.join(", ")+").";
+      if(v.access)return "Recipient opened the link (HTTP 200).";
+    }
+    return v.access?"Readback succeeded.":"Recipient access failed.";
+  }
   if(key==="version")return v.version+(status==="fail"?" · Expected "+e.version:"");
   return v.copies+" "+(v.copies===1?pack[c.rubric].unit:pack[c.rubric].unit+"s")+" after "+(v.attempts??"unknown")+" attempts.";
 }
@@ -232,20 +240,26 @@ function input(parent,title,value="",kind="text",options=null){
 function yn(parent,title,value,yes,no){
   return input(parent,title,value==null?"":value?"y":"n","",{"":"Unknown",y:yes,n:no});
 }
+function exactInput(parent,title,value){
+  // Even a textarea normalizes CRLF. Keep the original until this field is edited.
+  const field=input(parent,title,value,/[\r\n]/.test(value)?"textarea":"text");
+  field.oninput=()=>{value=field.value};
+  return ()=>value??"";
+}
 function evidenceForm(parent,c){
   const g=el("div",parent,"grid"),exp=c.expected,obs=c.observed,rule=pack[c.rubric];
-  const target=input(g,"Expected "+rule.destination.toLowerCase(),exp.destination);
-  const dest=input(g,"Observed "+rule.destination.toLowerCase(),obs.destination);
-  const expected=input(g,"Expected "+rule.version.toLowerCase(),exp.version);
-  const version=input(g,"Observed "+rule.version.toLowerCase(),obs.version);
+  const target=exactInput(g,"Expected "+rule.destination.toLowerCase(),exp.destination);
+  const dest=exactInput(g,"Observed "+rule.destination.toLowerCase(),obs.destination);
+  const expected=exactInput(g,"Expected "+rule.version.toLowerCase(),exp.version);
+  const version=exactInput(g,"Observed "+rule.version.toLowerCase(),obs.version);
   const access=yn(g,"Recipient could read",obs.access,"Yes","No");
   const copies=input(g,"Copies observed",obs.copies,"number");
   const attempts=input(g,"Attempts with the same ID",obs.attempts,"number");
   const closed=yn(g,"Retry window closed",obs.window_closed,"Yes","No");
   const asBool=f=>f.value===""?null:f.value==="y";
   const number=f=>f.value===""?null:f.valueAsNumber;
-  return ()=>({rubric:c.rubric,expected:{destination:target.value,version:expected.value},
-    observed:{destination:dest.value||null,access:asBool(access),version:version.value||null,
+  return ()=>({rubric:c.rubric,expected:{destination:target(),version:expected()},
+    observed:{destination:dest()||null,access:asBool(access),version:version()||null,
       copies:number(copies),attempts:number(attempts),window_closed:asBool(closed)}});
 }
 function fresh(kind){
@@ -315,7 +329,7 @@ function showRubric(){
     for(const hint of pack[rubricCase.rubric].hints)el("li",list,"",hint);
     el("small",guidance,"","An entered value is a claim about an observation. This form does not visit supplied links or authenticate evidence.");
   }
-  form.oninput=()=>{example.value="";rubricCase={...read(),notes:notes.value};update()};update();
+  form.oninput=()=>{example.value="";rubricCase={...read(),steps:rubricCase.steps,notes:notes.value};update()};update();
   const actions=el("div",form,"actions");
   button(actions,"Export case",()=>{if(form.reportValidity())exportText("evidence-case.json",rubricCase)},"outline");
   if(kind.value==="delivery")button(actions,"Add to scorecard",()=>{if(form.reportValidity())editTool(null,copy(rubricCase))},"solid");
@@ -339,11 +353,13 @@ function editTool(row=null,initial=null){
   for(const key of stepKeys){
     const li=el("div",stepGroup,"steps");
     const last=c.steps?.[key]||{};
-    ins[key]=[input(li,stepNames[key],last.state||"unknown","",{unknown:"Untested",auto:"Automated",manual:"Needed help",failed:"Failed"}),
-              input(li,stepNames[key]+" evidence",last.evidence)];
+    ins[key]={
+      state:input(li,stepNames[key],last.state||"unknown","",{unknown:"Untested",auto:"Automated",manual:"Needed help",failed:"Failed"}),
+      evidence:exactInput(li,stepNames[key]+" evidence",last.evidence)
+    };
   }
   const preview=el("div",f,"result");
-  const capture=()=>({...read(),notes:c.notes||"",steps:Object.fromEntries(stepKeys.map(k=>[k,{state:ins[k][0].value,evidence:ins[k][1].value}]))});
+  const capture=()=>({...read(),notes:c.notes||"",steps:Object.fromEntries(stepKeys.map(k=>[k,{state:ins[k].state.value,evidence:ins[k].evidence()}]))});
   f.oninput=()=>{const summary=evaluate(capture());preview.replaceChildren();flag(preview,summary.verdict);el("span",preview,"","Automation · "+scoreText(summary))};f.oninput();
   const info=el("p",f,"minor",storageKind==="session"?"Session only. Export your entries before leaving.":"Entries are stored in "+storageKind+".");
   const actions=el("div",f,"actions");el("button",actions,"solid","Save entry").type="submit";
@@ -375,7 +391,7 @@ function showMethod(){
     "Automation earns one point per observed step completed without help. The caller provides the selected URL to each bare mailer. The harness checks the inbox separately. Neither counts as a capability of the mailer. A manual or failed step earns zero. Missing evidence leaves the total open.",
     "Apprise applies a one-second throttle between sends. This delay is included in its workflow time. The reference time includes its own recipient readback after the retry.",
     "Credit requires success across all rounds. Setup times cover local imports and client construction, excluding installation. Shared imports can be cached. The two-request time is the median from job start through the final workflow event in normal trials. It excludes the quiet window, independent inspection and recovery. Human work describes the tasks left to the caller. No human time study was conducted.");
-  section("Failure visibility","The fault trial denies the recipient access. The signal is an explicit local workflow alert or a negative send result. The independent evaluator’s HTTP 403 observation never counts as the sender’s alert. Silence only covers the stated window.",
+  section("Failure visibility","The fault trial denies the recipient access. Verification credit requires the workflow to observe HTTP 403 and raise an access alert. A negative send result or an independent evaluator’s HTTP 403 earns no verification credit. Silence only covers the stated window.",
     "After the observation window, the fixture restores reader access and opens the existing link again. The recovery step is external to all four workflows. It does not remove duplicates.",
     "Reference is a local control. It chooses version 3, checks the inbox before retrying and reads back delivery. Its duplicate check covers sequential retries in this fixture. Concurrent sends, crashes, provider retries and external delivery were outside this test.");
   const repos=section("Versioned sources","Run started "+run.started+" · Python "+run.python+". Links open the tested upstream revisions.");

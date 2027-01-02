@@ -1,6 +1,12 @@
 # Verification Lab
 
-**Try it in a browser.** Open `index.html` in the downloadable ZIP. From a source checkout, render the saved run with the command below. The scorecard and rubric work offline. No mailbox, login or API key is required.
+**Try it in a browser.** From the project root, render the saved run with Python 3.11 or later.
+
+```sh
+PYTHONPATH=src python3 -m verification_harness scorecard "data/delivery/smtp-v1.json" --html "lab.html"
+```
+
+Open `lab.html` in your browser. The scorecard and rubric work offline. No mailbox, login or API key is required.
 
 1. Select a row and choose **View evidence**. Expand a trial to see each request, the independent recipient check, the separate access failure and the recovery. **Open in rubric** loads the first normal trial.
 2. Open **Rubric → Blind test** to classify four shuffled cases before revealing the key. Try the clean, stale, duplicate, receipt-only and access-denied examples. Change a field and watch the verdict. **Clear fields** starts a fresh evaluation.
@@ -9,13 +15,12 @@
 
 ## Evaluate a case
 
-Python 3.11 or later can assess a case and render the saved evidence with the standard library. From the project root, run
+To assess a case with the standard library, run these commands from the project root.
 
 ```sh
 export PYTHONPATH=src
 python3 -m verification_harness sample clean > "case.json"
 python3 -m verification_harness assess "case.json"
-python3 -m verification_harness scorecard "data/delivery/smtp-v1.json" --html "lab.html"
 ```
 
 The assessment exits with 0 for a pass, 1 for a failure and 2 for incomplete evidence. Invalid input also exits 2 with a diagnostic on stderr. Other samples are `stale`, `duplicate`, `receipt`, `denied`, `artifact` and `record`. The [rubric pack](../src/verification_harness/lab/pack.json) explains how to gather the evidence for each task.
@@ -63,7 +68,7 @@ The [adapters](../src/verification_harness/lab/senders.py) pin three open-source
 
 The CLI creates an isolated SMTP inbox and HTTP fixture on ephemeral IPv4 loopback ports. No live mail is sent. Both versions are available at the start of a normal trial. A caller supplies each mailer the selected version link. The reference workflow selects from the fixture manifest, checks the inbox for the delivery ID before a sequential retry and performs its own readback. The evaluator independently reads the SMTP envelope, parses the delivered link, opens it under a synthetic recipient identity and checks the returned marker after the observation window. It only follows the current trial's local URLs.
 
-Each round also uses a new delivery ID with recipient access denied. Alert timing starts at the first request. A local alert event records a workflow error. A 403 found only by the independent evaluator earns no alert credit. After the window the operator fixture restores access and reopens the original links. The recovery is recorded separately from the score.
+Each round also uses a new delivery ID with recipient access denied. Alert timing starts at the first request. Verification credit requires the workflow to read the link, receive HTTP 403 and raise an alert that the recipient could not open the brief. A send failure or a 403 found only by the independent evaluator earns no verification credit. After the window the operator fixture restores access and reopens the original links. The recovery is recorded separately from the score.
 
 Setup milliseconds cover import and client construction in one process. Shared imports can be cached. The median two-request time runs from job start through the final workflow event of each normal trial. It includes the reference workflow’s own readback and [Apprise’s built-in throttle](https://github.com/caronc/apprise/blob/907757061745bbaf981923619f47dc3272b09735/apprise/plugins/email/base.py#L686) between sends. It excludes the quiet window, independent inspection and recovery. Installation and human time were not measured. Work descriptions identify actions left to the caller. Sequential retries do not establish concurrency safety, crash recovery or behavior of a hosted mail service.
 

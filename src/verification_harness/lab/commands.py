@@ -50,11 +50,11 @@ def execute(args):
         print(json.dumps(result, indent=2))
         return {"pass": 0, "fail": 1, "unevaluable": 2}[result["verdict"]]
     elif args.command == "benchmark":
-        from .benchmark import benchmark, restrict_connections
-
-        sys.addaudithook(restrict_connections)
+        from .benchmark import benchmark, restrict_connections, validate_options
         from .receipts import validate_run
 
+        validate_options(args.rounds, args.watch_ms)
+        sys.addaudithook(restrict_connections)
         result = benchmark(args.rounds, args.watch_ms)
         validate_run(result)
         save(args.output, json.dumps(result, indent=2, allow_nan=False) + "\n")
@@ -65,8 +65,6 @@ def execute(args):
         if args.html.resolve() == args.run.resolve():
             raise ValueError("Choose a different file for HTML")
         run = json.loads(args.run.read_text(encoding="utf8"))
-        if not isinstance(run, dict) or not run.get("rows"):
-            raise ValueError("Refusing an empty scorecard")
         save(args.html, render(run))
         print(f"Rendered {len(run['rows'])} tools to {args.html}")
     return 0
