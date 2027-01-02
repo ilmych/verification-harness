@@ -385,12 +385,18 @@ function editTool(row=null,initial=null){
       await saveManual(prev=>prev.filter(x=>x.id!==row.id));selected=run.rows[0].id;modal.close();navigate("scorecard");
     },"danger");
   }
+  let saving=false;
   f.onsubmit=async e=>{
-    e.preventDefault();await loaded;if(!present(name.value)||!present(version.value)){info.textContent="Enter a name and version.";return}
-    const data=capture(),id=row?.id||"entry-"+Date.now();
-    const entry={manual:true,name:name.value.trim(),id,version:version.value.trim(),setup:setup.value,work:work.value,signal:signal.value,bounds:bounds.value,
-                 trials:[data],summary:evaluate(data)};
-    await saveManual(prev=>row?prev.map(x=>x.id===id?entry:x):[...prev,entry]);selected=id;modal.close();navigate("scorecard");
+    e.preventDefault();if(saving)return;
+    if(!present(name.value)||!present(version.value)){info.textContent="Enter a name and version.";return}
+    saving=true;
+    try{
+      await loaded;
+      const data=capture(),id=row?.id||"entry-"+Date.now();
+      const entry={manual:true,name:name.value.trim(),id,version:version.value.trim(),setup:setup.value,work:work.value,signal:signal.value,bounds:bounds.value,
+                   trials:[data],summary:evaluate(data)};
+      await saveManual(prev=>prev.some(x=>x.id===id)?prev.map(x=>x.id===id?entry:x):[...prev,entry]);selected=id;modal.close();navigate("scorecard");
+    }finally{saving=false}
   };
 }
 function showMethod(){
@@ -493,7 +499,9 @@ function loadDialog(mode){
   const raw=input(b,"Or paste JSON","","textarea");raw.className="code";raw.removeAttribute("maxlength");
   const err=el("p",b,"error");err.setAttribute("role","alert");
   file.onchange=async()=>{if(file.files[0])raw.value=await file.files[0].text()};
+  let loading=false;
   button(el("div",b,"actions"),"Load",async()=>{
+    if(loading)return;loading=true;
     try{
       const data=JSON.parse(raw.value);
       if(mode==="case"){rubricCase=validateCase(data);navigate("rubric")}
@@ -503,6 +511,7 @@ function loadDialog(mode){
       }
       modal.close();
     }catch(e){err.textContent="Could not load. "+e.message}
+    finally{loading=false}
   },"solid");
 }
 function navigate(view){
